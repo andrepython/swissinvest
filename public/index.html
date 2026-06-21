@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+
+<title>AI Command Center</title>
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial,sans-serif;
+}
+
+body{
+background:#050816;
+color:white;
+overflow-x:hidden;
+}
+
+.bg{
+position:fixed;
+width:100%;
+height:100%;
+background:
+radial-gradient(circle at 20% 20%, #00ffff33, transparent 25%),
+radial-gradient(circle at 80% 30%, #ff00ff22, transparent 30%),
+radial-gradient(circle at 50% 80%, #00ff8822, transparent 25%);
+z-index:-1;
+}
+
+header{
+padding:40px;
+text-align:center;
+}
+
+h1{
+font-size:4rem;
+background:linear-gradient(90deg,#00ffff,#00ff88);
+-webkit-background-clip:text;
+-webkit-text-fill-color:transparent;
+}
+
+.subtitle{
+margin-top:10px;
+opacity:.8;
+}
+
+.container{
+max-width:1200px;
+margin:auto;
+padding:30px;
+}
+
+.grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+gap:20px;
+}
+
+.card{
+background:rgba(255,255,255,.05);
+backdrop-filter:blur(10px);
+padding:25px;
+border-radius:20px;
+border:1px solid rgba(255,255,255,.1);
+transition:.3s;
+}
+
+.card:hover{
+transform:translateY(-8px);
+box-shadow:0 0 30px #00ffff55;
+}
+
+.metric{
+font-size:2rem;
+margin-top:10px;
+color:#00ffff;
+}
+
+.hero{
+text-align:center;
+padding:80px 20px;
+}
+
+button{
+margin-top:25px;
+padding:15px 30px;
+border:none;
+border-radius:999px;
+background:linear-gradient(90deg,#00ffff,#00ff88);
+font-weight:bold;
+cursor:pointer;
+font-size:1rem;
+}
+
+button:hover{
+transform:scale(1.05);
+}
+
+footer{
+text-align:center;
+padding:40px;
+opacity:.6;
+}
+
+#particles{
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+pointer-events:none;
+}
+</style>
+</head>
+
+<body>
+
+<div class="bg"></div>
+
+<canvas id="particles"></canvas>
+
+<header>
+<h1>AI Command Center</h1>
+<p class="subtitle">Node.js Demo Dashboard</p>
+</header>
+
+<div class="hero">
+<h2>Andre P</h2>
+<p style="margin-top:15px;">
+Live system metrics generated from Node.js
+</p>
+
+<button onclick="refreshData()">
+Refresh Data
+</button>
+</div>
+
+<div class="container">
+
+<div class="grid">
+
+<div class="card">
+<h3>Visitors</h3>
+<div id="visitors" class="metric">--</div>
+</div>
+
+<div class="card">
+<h3>CPU Usage</h3>
+<div id="cpu" class="metric">--</div>
+</div>
+
+<div class="card">
+<h3>Memory</h3>
+<div id="memory" class="metric">--</div>
+</div>
+
+<div class="card">
+<h3>Status</h3>
+<div id="status" class="metric">--</div>
+</div>
+
+</div>
+
+</div>
+
+<footer>
+Powered by Node.js + Express
+</footer>
+
+<script>
+async function refreshData() {
+  const res = await fetch("/api/stats");
+  const data = await res.json();
+
+  document.getElementById("visitors").innerText = data.visitors;
+  document.getElementById("cpu").innerText = data.cpu + "%";
+  document.getElementById("memory").innerText = data.memory + "%";
+  document.getElementById("status").innerText = data.status;
+}
+
+refreshData();
+setInterval(refreshData, 5000);
+
+const canvas = document.getElementById("particles");
+const ctx = canvas.getContext("2d");
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+const particles = [];
+
+for(let i=0;i<100;i++){
+  particles.push({
+    x:Math.random()*canvas.width,
+    y:Math.random()*canvas.height,
+    vx:(Math.random()-0.5)*1,
+    vy:(Math.random()-0.5)*1
+  });
+}
+
+function animate(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+
+  particles.forEach(p=>{
+    p.x+=p.vx;
+    p.y+=p.vy;
+
+    if(p.x<0||p.x>canvas.width)p.vx*=-1;
+    if(p.y<0||p.y>canvas.height)p.vy*=-1;
+
+    ctx.beginPath();
+    ctx.arc(p.x,p.y,2,0,Math.PI*2);
+    ctx.fillStyle="#00ffff";
+    ctx.fill();
+  });
+
+  requestAnimationFrame(animate);
+}
+
+animate();
+</script>
+
+</body>
+</html>
