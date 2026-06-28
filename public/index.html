@@ -1,228 +1,1902 @@
 <!DOCTYPE html>
 <html>
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-
-<title>AI Command Center</title>
-
-<style>
-*{
-margin:0;
-padding:0;
-box-sizing:border-box;
-font-family:Arial,sans-serif;
-}
-
-body{
-background:#050816;
-color:white;
-overflow-x:hidden;
-}
-
-.bg{
-position:fixed;
-width:100%;
-height:100%;
-background:
-radial-gradient(circle at 20% 20%, #00ffff33, transparent 25%),
-radial-gradient(circle at 80% 30%, #ff00ff22, transparent 30%),
-radial-gradient(circle at 50% 80%, #00ff8822, transparent 25%);
-z-index:-1;
-}
-
-header{
-padding:40px;
-text-align:center;
-}
-
-h1{
-font-size:4rem;
-background:linear-gradient(90deg,#00ffff,#00ff88);
--webkit-background-clip:text;
--webkit-text-fill-color:transparent;
-}
-
-.subtitle{
-margin-top:10px;
-opacity:.8;
-}
-
-.container{
-max-width:1200px;
-margin:auto;
-padding:30px;
-}
-
-.grid{
-display:grid;
-grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
-gap:20px;
-}
-
-.card{
-background:rgba(255,255,255,.05);
-backdrop-filter:blur(10px);
-padding:25px;
-border-radius:20px;
-border:1px solid rgba(255,255,255,.1);
-transition:.3s;
-}
-
-.card:hover{
-transform:translateY(-8px);
-box-shadow:0 0 30px #00ffff55;
-}
-
-.metric{
-font-size:2rem;
-margin-top:10px;
-color:#00ffff;
-}
-
-.hero{
-text-align:center;
-padding:80px 20px;
-}
-
-button{
-margin-top:25px;
-padding:15px 30px;
-border:none;
-border-radius:999px;
-background:linear-gradient(90deg,#00ffff,#00ff88);
-font-weight:bold;
-cursor:pointer;
-font-size:1rem;
-}
-
-button:hover{
-transform:scale(1.05);
-}
-
-footer{
-text-align:center;
-padding:40px;
-opacity:.6;
-}
-
-#particles{
-position:fixed;
-top:0;
-left:0;
-width:100%;
-height:100%;
-pointer-events:none;
-}
-</style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
 </head>
-
 <body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  :root {
+    --bg: #FBFBFB; --card: #FFFFFF; --fg: #14161A; --muted: #6A6E74;
+    --line: rgba(20,22,26,0.12); --hair: rgba(20,22,26,0.30);
+    --accent: #E0BC63; --accent-ink: #9A7720; --hero-text: #12264B;
+  }
+  [data-theme="dark"] {
+    --bg: #0C0F14; --card: #12161D; --fg: #ECEAE6; --muted: #888E97;
+    --line: rgba(255,255,255,0.12); --hair: rgba(255,255,255,0.28);
+    --accent: #E0BC63; --accent-ink: #ECC97A; --hero-text: #E0BC63;
+  }
+  [data-theme="dark"] [data-knob] { transform: translateX(20px); }
+  [data-cursor="on"], [data-cursor="on"] * { cursor: none !important; }
+  [data-logo="dark"] { display: none !important; }
+  [data-theme="dark"] [data-logo="light"] { display: none !important; }
+  [data-theme="dark"] [data-logo="dark"] { display: block !important; }
+  [data-navlinks] a { white-space: nowrap; }
+  [data-reveal="right"] { margin-left: auto !important; margin-right: 0 !important; }
+  [data-reveal="right"] > h2, [data-reveal="right"] > p { margin-left: auto !important; text-align: right; }
+  [data-reveal="right"] > div:first-child { justify-content: flex-end; }
+  [data-reveal] { transition: opacity 1.2s cubic-bezier(0.33, 1, 0.68, 1), transform 1.2s cubic-bezier(0.33, 1, 0.68, 1); will-change: opacity, transform; }
+  summary { list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  details[open] [data-plus] { transform: rotate(45deg); }
+  a { color: inherit; }
+  [data-cursor="on"] [data-form] input,
+  [data-cursor="on"] [data-form] textarea { cursor: text !important; }
+  [data-cursor="on"] [data-form] select,
+  [data-cursor="on"] [data-consult-overlay] button,
+  [data-cursor="on"] [data-consult-overlay] a { cursor: pointer !important; }
+  [data-form] input::placeholder, [data-form] textarea::placeholder { color: var(--muted); opacity: 1; }
+  [data-form] select option { color: #14161A; background: #ffffff; }
+  [data-map-frame] .leaflet-tile-pane { filter: grayscale(0.32) contrast(0.96); }
+  [data-theme="dark"] [data-map-frame] .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.9) grayscale(0.18); }
+  /* Dark-mode override for section headings — keeps day-mode #093A94 set via inline edits,
+     remaps to light gold (matches --accent) in dark mode. */
+  [data-theme="dark"] h1, [data-theme="dark"] h2 { color: #E0BC63 !important; }
+  /* Dark-mode override: section eyebrow labels (direct-edited dark in day mode) -> white in night. */
+  [data-theme="dark"] [data-eyebrow] { color: #FFFFFF !important; }
+  [data-theme="dark"] h1 span, [data-theme="dark"] h2 span,
+  [data-theme="dark"] h1 div, [data-theme="dark"] h2 div { color: inherit !important; }
+  /* Dark-mode CTA treatment: light-gold filled "Book a consultation" with black text. */
+  [data-theme="dark"] a[data-cta="primary"] {
+    color: #1A1A1A !important;
+    background: #ECC97A !important;
+    border: 1px solid transparent !important;
+  }
+  [data-theme="dark"] a[data-cta="primary"]:hover {
+    background: #E0BC63 !important;
+  }
+  [data-map-frame] .leaflet-control-attribution { font-size: 9px; background: color-mix(in srgb, var(--card) 80%, transparent); }
+  [data-map-frame] .leaflet-bar a { background: var(--card); color: var(--fg); border-color: var(--line); }
+  [data-mobile-toggle] { display: none; }
+  [data-mobile-drawer] { display: none; }
+  @media (max-width: 860px) {
+    [data-navlinks] { display: none !important; }
+    [data-compass] { display: none !important; }
+    [data-mobile-toggle] { display: inline-flex !important; }
+    [data-mobile-drawer] {
+      display: flex !important; flex-direction: column;
+      position: fixed; top: 0; right: 0; bottom: 0; left: 0;
+      z-index: 60; background: var(--bg); color: var(--fg);
+      transform: translateX(100%); transition: transform .38s cubic-bezier(.4,0,.2,1);
+      overflow-y: auto;
+    }
+    [data-mobile-drawer][data-open="true"] { transform: translateX(0); }
+    [data-mobile-drawer] a[data-m-link] {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 22px 0; text-decoration: none; color: var(--fg);
+      font-size: 28px; font-weight: 500; letter-spacing: -.01em;
+      border-bottom: 1px solid var(--line);
+      font-family: 'Schibsted Grotesk', system-ui, sans-serif;
+    }
+    [data-mobile-drawer] a[data-m-link] span { color: var(--muted); font-size: 18px; }
+    body[data-m-lock] { overflow: hidden; }
+  }
+  @media (max-height: 760px) {
+    [data-compass] { display: none !important; }
+  }
+</style>
+</helmet>
+<div ref="{{ rootRef }}" data-theme="light" style="position:relative; width:100%; background:var(--bg); color:var(--fg); font-family:'Schibsted Grotesk',system-ui,sans-serif;">
 
-<div class="bg"></div>
+  <!-- FIXED CHART + PARTICLE BACKDROP -->
+  <div style="position:fixed; inset:0; z-index:0; background:var(--bg);">
+    <canvas ref="{{ chartRef }}" style="position:absolute; inset:0; width:100%; height:100%; display:block;"></canvas>
+  </div>
 
-<canvas id="particles"></canvas>
+  <!-- NAV -->
+  <header style="position:fixed; top:0; left:0; right:0; z-index:20; display:flex; align-items:center; justify-content:space-between; padding:26px clamp(20px,5vw,56px);">
+    <a href="#top" style="display:flex; align-items:center; text-decoration:none;">
+      <img data-logo="light" src="assets/logo-light.png" alt="XR-SwissInvest" style="height:42px; width:auto; display:block;">
+      <img data-logo="dark" src="assets/logo-dark.png" alt="XR-SwissInvest" style="height:42px; width:auto; display:block;">
+    </a>
+    <nav data-navlinks="" style="display: flex; align-items: center; gap: 18px; font-size: 20px; letter-spacing: .01em; color: var(--muted); font-family: Schibsted Grotesk">
+      <a href="#top" data-navtab="" style="text-decoration:none; padding:7px 16px; border-radius:999px; border:1px solid transparent; transition:color .3s ease, border-color .45s ease, background-color .45s ease;" style-hover="color:var(--fg)">about us</a>
+      <a href="#serve" data-navtab="" style="text-decoration:none; padding:7px 16px; border-radius:999px; border:1px solid transparent; transition:color .3s ease, border-color .45s ease, background-color .45s ease;" style-hover="color:var(--fg)">who we serve</a>
+      <a href="#investments" data-navtab="" style="text-decoration:none; padding:7px 16px; border-radius:999px; border:1px solid transparent; transition:color .3s ease, border-color .45s ease, background-color .45s ease;" style-hover="color:var(--fg)">investment areas</a>
+      <a href="#approach" data-navtab="" style="text-decoration:none; padding:7px 16px; border-radius:999px; border:1px solid transparent; transition:color .3s ease, border-color .45s ease, background-color .45s ease;" style-hover="color:var(--fg)">our approach</a>
+      
+    </nav>
+    <div style="display:flex; align-items:center; gap:18px;">
+      <div data-lang-wrap="" style="position:relative;">
+        <button data-lang-toggle="" onClick="{{ toggleLangMenu }}" style="display:flex; align-items:center; gap:8px; background:transparent; border:1px solid var(--line); border-radius:999px; padding:7px 13px; cursor:pointer; color:var(--fg); font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:.08em;" style-hover="border-color:var(--hair)">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18"></path><path d="M12 3c2.6 2.8 2.6 15.2 0 18c-2.6-2.8-2.6-15.2 0-18Z"></path></svg>
+          <span data-lang-current="">EN</span>
+          <svg data-lang-caret="" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" style="transition:transform .25s ease;"><path d="M6 9l6 6 6-6"></path></svg>
+        </button>
+        <div data-lang-menu="" style="display:none; position:absolute; top:calc(100% + 10px); right:0; min-width:156px; background:var(--card); border:1px solid var(--line); border-radius:10px; box-shadow:0 14px 34px rgba(0,0,0,.16); padding:5px; z-index:40;">
+          <button data-lang-opt="en" onClick="{{ langEN }}" style="display:flex; align-items:center; justify-content:space-between; gap:14px; width:100%; background:transparent; border:none; cursor:pointer; padding:9px 12px; border-radius:6px; font-family:'Schibsted Grotesk',system-ui,sans-serif; font-size:13.5px; color:var(--fg); text-align:left;" style-hover="background:color-mix(in srgb, var(--fg) 6%, transparent)">English<span data-check="" style="color:var(--accent); opacity:0;">●</span></button>
+          <button data-lang-opt="fr" onClick="{{ langFR }}" style="display:flex; align-items:center; justify-content:space-between; gap:14px; width:100%; background:transparent; border:none; cursor:pointer; padding:9px 12px; border-radius:6px; font-family:'Schibsted Grotesk',system-ui,sans-serif; font-size:13.5px; color:var(--fg); text-align:left;" style-hover="background:color-mix(in srgb, var(--fg) 6%, transparent)">Français<span data-check="" style="color:var(--accent); opacity:0;">●</span></button>
+          <button data-lang-opt="zh" onClick="{{ langZH }}" style="display:flex; align-items:center; justify-content:space-between; gap:14px; width:100%; background:transparent; border:none; cursor:pointer; padding:9px 12px; border-radius:6px; font-family:'Schibsted Grotesk',system-ui,sans-serif; font-size:13.5px; color:var(--fg); text-align:left;" style-hover="background:color-mix(in srgb, var(--fg) 6%, transparent)">中文<span data-check="" style="color:var(--accent); opacity:0;">●</span></button>
+        </div>
+      </div>
+      <a href="#contact" data-cta="primary" style="display:inline-flex; align-items:center; white-space:nowrap; text-decoration:none; font-size:15px; font-weight:500; color:#1A1A1A; background:var(--accent); padding:11px 20px; border-radius:2px; border:1px solid transparent;" style-hover="background:var(--accent-ink)" data-navlinks="" onClick="{{ openConsult }}">Book a consultation</a>
+      <button onClick="{{ toggleTheme }}" aria-label="Toggle day or night" style="display:flex; align-items:center; gap:7px; background:transparent; border:1px solid var(--line); border-radius:999px; padding:5px 7px; cursor:pointer; color:var(--fg);">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="4.2" fill="currentColor"></circle><g stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 2.4v2.4M12 19.2V21.6M2.4 12h2.4M19.2 12h2.4M5 5l1.7 1.7M17.3 17.3 19 19M19 5l-1.7 1.7M6.7 17.3 5 19"></path></g></svg>
+        <span style="position:relative; width:40px; height:18px; border-radius:999px; background:var(--line); display:inline-block;">
+          <span data-knob="" style="position:absolute; top:2px; left:2px; width:14px; height:14px; border-radius:50%; background:var(--accent); transition:transform .35s cubic-bezier(.4,0,.2,1);"></span>
+        </span>
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M20 14.5A8 8 0 0 1 9.5 4 6.5 6.5 0 1 0 20 14.5Z" fill="currentColor"></path></svg>
+      </button>
+      <button data-mobile-toggle="" onClick="{{ toggleMobileMenu }}" aria-label="Open menu" style="align-items:center; justify-content:center; background:transparent; border:1px solid var(--line); border-radius:10px; padding:8px 10px; cursor:pointer; color:var(--fg);">
+        <svg width="20" height="14" viewBox="0 0 24 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 3h20"></path><path d="M2 9h20"></path><path d="M2 15h20"></path></svg>
+      </button>
+    </div>
+  </header>
 
-<header>
-<h1>AI Command Center</h1>
-<p class="subtitle">Node.js Demo Dashboard</p>
-</header>
+  <!-- MOBILE DRAWER -->
+  <div data-mobile-drawer="" data-open="{{ mobileMenuOpen }}">
+    <div style="display:flex; align-items:center; justify-content:space-between; padding:26px clamp(20px,5vw,56px);">
+      <a href="#top" onClick="{{ closeMobileMenu }}" style="display:flex; align-items:center; text-decoration:none;">
+        <img data-logo="light" src="assets/logo-light.png" alt="XR-SwissInvest" style="height:34px; width:auto; display:block;">
+        <img data-logo="dark" src="assets/logo-dark.png" alt="XR-SwissInvest" style="height:34px; width:auto; display:block;">
+      </a>
+      <button onClick="{{ closeMobileMenu }}" aria-label="Close menu" style="background:transparent; border:1px solid var(--line); border-radius:10px; padding:8px 10px; cursor:pointer; color:var(--fg); display:inline-flex; align-items:center; justify-content:center;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 5l14 14"></path><path d="M19 5L5 19"></path></svg>
+      </button>
+    </div>
 
-<div class="hero">
-<h2>Andre Python</h2>
-<p style="margin-top:15px;">
-Live system metrics generated from Node.js
-</p>
+    <nav style="display:flex; flex-direction:column; padding: 18px clamp(20px,5vw,56px) 8px;">
+      <a href="#top" data-m-link="" onClick="{{ closeMobileMenu }}">About Us <span>01</span></a>
+      <a href="#serve" data-m-link="" onClick="{{ closeMobileMenu }}">Who We Serve <span>02</span></a>
+      <a href="#investments" data-m-link="" onClick="{{ closeMobileMenu }}">Investment Areas <span>03</span></a>
+      <a href="#approach" data-m-link="" onClick="{{ closeMobileMenu }}">Our Approach <span>04</span></a>
+      <a href="#contact" data-m-link="" onClick="{{ closeMobileMenu }}">Contact <span>05</span></a>
+    </nav>
 
-<button onclick="refreshData()">
-Refresh Data
-</button>
+    <div style="margin-top:auto; padding: 26px clamp(20px,5vw,56px) clamp(28px,7vw,40px); display:flex; flex-direction:column; gap:18px;">
+      <a href="#contact" data-cta="primary" onClick="{{ bookFromMenu }}" style="display:inline-flex; justify-content:center; align-items:center; gap:10px; text-decoration:none; font-size:16px; font-weight:500; color:#1A1A1A; background:var(--accent); padding:16px 22px; border-radius:2px;">
+        Book a consultation <span>→</span>
+      </a>
+      <div style="display:flex; align-items:center; gap:10px; font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.18em; color:var(--muted);">
+        <span style="width:20px; height:1px; background:var(--line);"></span>
+        BULLE · CANTON DE FRIBOURG
+      </div>
+    </div>
+  </div>
+
+  <!-- TOP DISSOLVE: content fades into the background just before the nav line -->
+  <div style="position:fixed; top:0; left:0; right:0; height:118px; z-index:10; pointer-events:none; background:linear-gradient(to bottom, var(--bg) 0%, var(--bg) 32%, color-mix(in srgb, var(--bg) 78%, transparent) 60%, color-mix(in srgb, var(--bg) 38%, transparent) 82%, rgba(0,0,0,0) 100%);"></div>
+
+  <!-- CONTENT -->
+  <div style="position:relative; z-index:1; overflow-x:clip;">
+
+    <!-- ================= HERO ================= -->
+    <section id="top" data-mode="hero" data-screen-label="Hero" style="position:relative; min-height:auto; display:flex; flex-direction:column; justify-content:flex-start; padding:240px clamp(20px,6vw,96px) 24px; max-width:1180px;">
+      <div data-reveal="left" style="width:100%;">
+      <div style="display:flex; align-items:center; gap:14px; margin-bottom:30px;">
+        <span style="width:30px; height:1px; background:var(--accent);"></span>
+        <span style="font-family:'JetBrains Mono',monospace; font-size:11.5px; letter-spacing:.2em; color:var(--muted); white-space:nowrap;">BULLE · CANTON DE FRIBOURG · 46.6193° N&nbsp; 7.0573° E</span>
+      </div>
+      <h1 style="margin: 0; font-size: clamp(27px,4.7vw,64px); line-height: 1.04; font-weight: 500; letter-spacing: -.03em; color: #093a94">
+        Your Swiss contact<br><span style="font-style: italic; font-weight: 400; white-space: nowrap;">for private investment</span>
+      </h1>
+      <p style="margin:34px 0 0; max-width:640px; font-size:clamp(16px,1.5vw,20px); line-height:1.55; color:var(--muted);">
+        An independent Swiss firm in Bulle, providing discreet access to acquisitions, divestments and off-market opportunities.
+      </p>
+      <div style="display:flex; flex-wrap:wrap; align-items:center; gap:16px 28px; margin-top:42px;">
+        <a href="#contact" style="display:inline-flex; align-items:center; gap:10px; text-decoration:none; font-size:15px; font-weight:500; color:#1A1A1A; background:var(--accent); padding:15px 26px; border-radius:2px;" style-hover="background:var(--accent-ink)" onClick="{{ openConsult }}">
+          Book a consultation <span>→</span>
+        </a>
+        <a href="#firm" style="display:inline-flex; align-items:center; gap:10px; text-decoration:none; font-size:15px; font-weight:500; color:var(--fg); padding-bottom:5px; border-bottom:1px solid var(--accent);">
+          Explore the firm
+        </a>
+      </div>
+      </div>
+    </section>
+
+    <!-- ================= WHO WE SERVE ================= -->
+    <section id="serve" data-screen-label="Who we serve" style="position:relative; padding:clamp(88px,11vw,156px) clamp(20px,6vw,96px);">
+      <div style="max-width:1240px; margin:0;" data-reveal="right">
+        <div style="display:flex; align-items:center; gap:14px; margin-bottom:26px;">
+          <span style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.2em; color:var(--accent);">02</span>
+          <span style="width:24px; height:1px; background:var(--line);"></span>
+          <span data-eyebrow="" style="font-family: 'JetBrains Mono',monospace; font-size: 11px; letter-spacing: .2em; color: #2c3137">WHO WE SERVE</span>
+        </div>
+        <h2 style="margin: 0; max-width: 18ch; font-size: clamp(34px,5.4vw,72px); line-height: 1.02; font-weight: 500; letter-spacing: -.025em; color: #093A94">One vision,<div>four horizons.</div></h2>
+        <p style="margin: 24px 0 0; max-width: 600px; font-size: 16px; line-height: 1.6; color: var(--muted); text-align: right">XR-SwissInvest offers companies, real estate, and art assets to private investors, businesses, real estate actors, and collectors.&nbsp;</p>
+
+        <div style="margin-top:32px; display:flex; justify-content:flex-end;">
+          <button data-serve-toggle="" type="button" onClick="{{ toggleServe }}" aria-expanded="{{ serveOpenStr }}" aria-controls="serve-areas-panel" style="display:inline-flex; align-items:center; gap:10px; background:transparent; border:none; padding:6px 0; cursor:pointer; color:var(--hero-text); font-family:'Schibsted Grotesk',system-ui,sans-serif; font-size:14px; font-weight:500; letter-spacing:.01em; border-bottom:1px solid color-mix(in srgb, var(--accent) 60%, transparent);" style-hover="border-bottom-color: var(--accent)">
+            <span>Our investment areas</span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transition:transform .4s ease; transform: {{ serveChevTransform }};"><path d="M6 9l6 6 6-6"></path></svg>
+          </button>
+        </div>
+        <div id="serve-areas-panel" aria-hidden="{{ serveAriaHidden }}" style="overflow:hidden; transition: max-height .55s ease, opacity .35s ease, margin-top .4s ease; max-height: {{ serveGridMax }}; opacity: {{ serveGridOpacity }}; margin-top: {{ serveGridMargin }};">
+        <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(270px,1fr)); gap:30px 52px;">
+          <div style="">
+            
+            <h3 style="margin:6px 0 12px; font-size:16px; font-weight:600; letter-spacing:-.01em;">A. Investors</h3>
+            <ul style="margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:9px; font-size:14.5px; line-height:1.45; color:var(--muted);">
+              <li style="display:flex; gap:10px;"><span style="color:var(--accent);">—</span>Direct acquisitions of private companies</li>
+              <li style="display:flex; gap:10px;"><span style="color:var(--accent);">—</span>Minority and majority shareholdings</li>
+              <li style="display:flex; gap:10px;"><span style="color:var(--accent);">—</span>Income-producing real estate opportunities</li>
+              <li style="display:flex; gap:10px;"><span style="color:var(--accent);">—</span>Off-market investment opportunities</li>
+              <li style="display:flex; gap:10px;"><span style="color:var(--accent);">—</span>Portfolio diversification through art assets</li>
+            </ul>
+          </div>
+          <div style="">
+            
+            <h3 style="margin:6px 0 12px; font-size:16px; font-weight:600; letter-spacing:-.01em;">B. Businesses &amp; Entrepreneurs</h3>
+            <ul style="margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:9px; font-size:14.5px; line-height:1.45; color:var(--muted);">
+              <li style="display:flex; gap:10px;"><span style="color:var(--accent);">—</span>Company acquisitions and disposals</li>
+              <li style="display:flex; gap:10px;"><span style="color:var(--accent);">—</span>Succession and ownership transitions</li>
+              <li style="display:flex; gap:10px;"><span style="color:var(--accent);">—</span>Strategic partnerships and joint ventures</li>
+              <li style="display:flex; gap:10px;"><span style="color:var(--accent);">—</span>Growth capital and investor introductions</li>
+              <li style="display:flex; gap:10px;"><span style="color:var(--accent);">—</span>Cross-border transaction opportunities</li>
+            </ul>
+          </div>
+          <div style="">
+            
+            <h3 style="margin:6px 0 12px; font-size:16px; font-weight:600; letter-spacing:-.01em;">C. Real Estate Actors</h3>
+            <ul style="margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:9px; font-size:14.5px; line-height:1.45; color:var(--muted);">
+              <li style="display:flex; gap:10px;"><span style="color:var(--accent);">—</span>Residential investment properties</li>
+              <li style="display:flex; gap:10px;"><span style="color:var(--accent);">—</span>Commercial and mixed-use assets</li>
+              <li style="display:flex; gap:10px;"><span style="color:var(--accent);">—</span>Development land and projects</li>
+              <li style="display:flex; gap:10px;"><span style="color:var(--accent);">—</span>Off-market property transactions</li>
+              <li style="display:flex; gap:10px;"><span style="color:var(--accent);">—</span>Sale-and-acquisition mandates</li>
+            </ul>
+          </div>
+          <div style="">
+            
+            <h3 style="margin:6px 0 12px; font-size:16px; font-weight:600; letter-spacing:-.01em;">D. Collectors</h3>
+            <ul style="margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:9px; font-size:14.5px; line-height:1.45; color:var(--muted);">
+              <li style="display:flex; gap:10px;"><span style="color:var(--accent);">—</span>Fine art acquisitions and sales</li>
+              <li style="display:flex; gap:10px;"><span style="color:var(--accent);">—</span>Private collection sourcing</li>
+              <li style="display:flex; gap:10px;"><span style="color:var(--accent);">—</span>Watches and jewellery investments</li>
+              <li style="display:flex; gap:10px;"><span style="color:var(--accent);">—</span>Rare and historical objects</li>
+              <li style="display:flex; gap:10px;"><span style="color:var(--accent);">—</span>Collection divestment opportunities</li>
+            </ul>
+          </div>
+        </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= INVESTMENTS (pillar) ================= -->
+    <section id="investments" data-mode="wake" data-screen-label="Investments" style="position:relative; padding:clamp(88px,11vw,156px) clamp(20px,6vw,96px);">
+      <div style="max-width:1240px; margin:0;" data-reveal="left">
+        <div style="display:flex; align-items:center; gap:14px; margin-bottom:30px;">
+          <span style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.2em; color:var(--accent);">03</span>
+          <span style="width:24px; height:1px; background:var(--line);"></span>
+          <span data-eyebrow="" style="font-family: 'JetBrains Mono',monospace; font-size: 11px; letter-spacing: .2em; color: #171a1e">INVESTMENT</span>
+        </div>
+        <h2 style="margin: 0; max-width: 16ch; font-size: clamp(34px,5.4vw,72px); line-height: 1.02; font-weight: 500; letter-spacing: -.025em; color: #093A94; text-align: left">Curated, confidential, often off the market.</h2>
+        <p style="margin: 30px 0 0; max-width: 540px; font-size: clamp(16px,1.4vw,19px); line-height: 1.6; color: var(--muted); text-align: left; width: 100%; height: 100%">We identify, select, and present high-quality opportunities across three core sectors — drawing on an established network of investors, business owners, and specialists.</p><p></p>
+
+        <div style="margin-top:32px; display:flex; justify-content:flex-start;">
+          <button data-invest-toggle="" type="button" onClick="{{ toggleInvest }}" aria-expanded="{{ investOpenStr }}" aria-controls="invest-sectors-panel" style="display:inline-flex; align-items:center; gap:10px; background:transparent; border:none; padding:6px 0; cursor:pointer; color:var(--hero-text); font-family:'Schibsted Grotesk',system-ui,sans-serif; font-size:14px; font-weight:500; letter-spacing:.01em; border-bottom:1px solid color-mix(in srgb, var(--accent) 60%, transparent); text-align:left;" style-hover="border-bottom-color: var(--accent)">
+            <span>Companies-Real estate-Art</span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transition:transform .4s ease; transform: {{ investChevTransform }};"><path d="M6 9l6 6 6-6"></path></svg>
+          </button>
+        </div>
+        <div id="invest-sectors-panel" aria-hidden="{{ investAriaHidden }}" style="overflow:hidden; transition: max-height .55s ease, opacity .35s ease, margin-top .4s ease; max-height: {{ investGridMax }}; opacity: {{ investGridOpacity }}; margin-top: {{ investGridMargin }};">
+        <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:28px 44px;">
+          <div>
+            <span style="font-family: 'JetBrains Mono',monospace; font-size: 10px; letter-spacing: .2em; color: #ecac0a">01 — COMPANIES</span>
+            <h3 style="margin:12px 0 0; font-size:16px; font-weight:600; letter-spacing:-.01em;">Small and medium size firms</h3>
+            <p style="margin:9px 0 16px; font-size:13.5px; line-height:1.55; color:var(--muted);">Acquisition and sale of Swiss and international small and medium size companies with strong development, succession, or value-creation potential.</p>
+            <div style="display:flex; flex-wrap:wrap; gap:6px;">
+              <span style="font-size:11.5px; color:var(--muted); border:1px solid var(--line); border-radius:999px; padding:4px 10px;">Acquisitions &amp; sales</span>
+              <span style="font-size:11.5px; color:var(--muted); border:1px solid var(--line); border-radius:999px; padding:4px 10px;">Shareholdings</span>
+              <span style="font-size:11.5px; color:var(--muted); border:1px solid var(--line); border-radius:999px; padding:4px 10px;">Succession</span>
+              <span style="font-size:11.5px; color:var(--muted); border:1px solid var(--line); border-radius:999px; padding:4px 10px;">SME &amp; capital intro</span>
+            </div>
+          </div>
+          <div>
+            <span style="font-family: 'JetBrains Mono',monospace; font-size: 10px; letter-spacing: .2em; color: #edad0b">02 — REAL ESTATE</span>
+            <h3 style="margin:12px 0 0; font-size:16px; font-weight:600; letter-spacing:-.01em;">Real estate investments</h3>
+            <p style="margin:9px 0 16px; font-size:13.5px; line-height:1.55; color:var(--muted);">Investment in residential and commercial assets aligned with each client's financial, strategic, and wealth-management objectives.</p>
+            <div style="display:flex; flex-wrap:wrap; gap:6px;">
+              <span style="font-size:11.5px; color:var(--muted); border:1px solid var(--line); border-radius:999px; padding:4px 10px;">Residential</span>
+              <span style="font-size:11.5px; color:var(--muted); border:1px solid var(--line); border-radius:999px; padding:4px 10px;">Commercial &amp; mixed-use</span>
+              <span style="font-size:11.5px; color:var(--muted); border:1px solid var(--line); border-radius:999px; padding:4px 10px;">Development land</span>
+              <span style="font-size:11.5px; color:var(--muted); border:1px solid var(--line); border-radius:999px; padding:4px 10px;">Off-market</span>
+            </div>
+          </div>
+          <div>
+            <span style="font-family: 'JetBrains Mono',monospace; font-size: 10px; letter-spacing: .2em; color: #e6a90e">03 — ART</span>
+            <h3 style="margin:12px 0 0; font-size:16px; font-weight:600; letter-spacing:-.01em;">Art &amp; collectible assets</h3>
+            <p style="margin:9px 0 16px; font-size:13.5px; line-height:1.55; color:var(--muted);">Prestige assets and collectibles including fine art, watches and jewellery as alternative investment vehicles and diversification instruments.</p>
+            <div style="display:flex; flex-wrap:wrap; gap:6px;">
+              <span style="font-size:11.5px; color:var(--muted); border:1px solid var(--line); border-radius:999px; padding:4px 10px;">Fine art</span>
+              <span style="font-size:11.5px; color:var(--muted); border:1px solid var(--line); border-radius:999px; padding:4px 10px;">Watches &amp; jewellery</span>
+              <span style="font-size:11.5px; color:var(--muted); border:1px solid var(--line); border-radius:999px; padding:4px 10px;">Rare &amp; historical</span>
+              <span style="font-size:11.5px; color:var(--muted); border:1px solid var(--line); border-radius:999px; padding:4px 10px;">Private collections</span>
+            </div>
+          </div>
+        </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= APPROACH (pillar) ================= -->
+    <section id="approach" data-mode="horizon" data-screen-label="Approach" style="position:relative; padding:clamp(88px,11vw,156px) clamp(20px,6vw,96px);">
+      <div style="max-width:1240px; margin:0;" data-reveal="right">
+        <div style="display:flex; align-items:center; gap:14px; margin-bottom:30px;">
+          <span style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.2em; color:var(--accent);">04</span>
+          <span style="width:24px; height:1px; background:var(--line);"></span>
+          <span data-eyebrow="" style="font-family: 'JetBrains Mono',monospace; font-size: 11px; letter-spacing: .2em; color: #1f2227">OUR APPROACH</span>
+        </div>
+        <h2 style="margin: 0; font-size: clamp(34px,5.4vw,72px); line-height: 1.02; font-weight: 500; letter-spacing: -.025em; color: #093A94">Set the course,&nbsp;<div>trim the risk,&nbsp;<span style="color: #093A94; font-size: clamp(34px, 5.4vw, 72px); letter-spacing: -0.025em">and&nbsp;</span></div><div><span style="color: #093A94; font-size: clamp(34px, 5.4vw, 72px); letter-spacing: -0.025em">steer toward value.</span></div></h2>
+        
+
+        <p style="margin:24px 0 0; max-width:600px; font-size:16px; line-height:1.6; color:var(--muted);">Every mandate follows the same discipline — careful analysis before action, and a measured judgement of risk against long-term consequence.&nbsp;</p><p></p>
+
+        <div style="margin-top:32px; display:flex; justify-content:flex-end;">
+          <button data-approach-toggle="" type="button" onClick="{{ toggleApproach }}" aria-expanded="{{ approachOpenStr }}" aria-controls="approach-panel" style="display:inline-flex; align-items:center; gap:10px; background:transparent; border:none; padding:6px 0; cursor:pointer; color:var(--hero-text); font-family:'Schibsted Grotesk',system-ui,sans-serif; font-size:14px; font-weight:500; letter-spacing:.01em; border-bottom:1px solid color-mix(in srgb, var(--accent) 60%, transparent); text-align:left;" style-hover="border-bottom-color: var(--accent)">
+            <span>Our Approach</span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transition:transform .4s ease; transform: {{ approachChevTransform }};"><path d="M6 9l6 6 6-6"></path></svg>
+          </button>
+        </div>
+        <div id="approach-panel" aria-hidden="{{ approachAriaHidden }}" style="overflow:hidden; transition: max-height .55s ease, opacity .35s ease, margin-top .4s ease; max-height: {{ approachGridMax }}; opacity: {{ approachGridOpacity }}; margin-top: {{ approachGridMargin }};">
+        <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:30px 52px;">
+          <div style="">
+            <div style="display:flex; align-items:baseline; gap:12px;"><h3 style="margin:0; font-size:18px; font-weight:600;">Strategic Foresight</h3></div>
+            <p style="margin:12px 0 0; font-size:14.5px; line-height:1.55; color:var(--muted);">Decisions weighed for their lasting consequences, not just the immediate term.</p>
+          </div>
+          <div style="">
+            <div style="display:flex; align-items:baseline; gap:12px;"><h3 style="margin:0; font-size:18px; font-weight:600;">Legal Rigour</h3></div>
+            <p style="margin:12px 0 0; font-size:14.5px; line-height:1.55; color:var(--muted);">Facts, documents, obligations, and procedural risk examined before any recommendation.</p>
+          </div>
+          <div style="">
+            <div style="display:flex; align-items:baseline; gap:12px;"><h3 style="margin:0; font-size:18px; font-weight:600;">Selective Discipline</h3></div>
+            <p style="margin:12px 0 0; font-size:14.5px; line-height:1.55; color:var(--muted);">Only opportunities with genuine value-creation potential, matched to each profile.</p>
+          </div>
+          <div style="">
+            <div style="display:flex; align-items:baseline; gap:12px;"><h3 style="margin:0; font-size:18px; font-weight:600;">Focused Commitment</h3></div>
+            <p style="margin:12px 0 0; font-size:14.5px; line-height:1.55; color:var(--muted);">Each mandate handled individually — never treated as a routine file.</p>
+          </div>
+          <div style="">
+            <div style="display:flex; align-items:baseline; gap:12px;"><h3 style="margin:0; font-size:18px; font-weight:600;">Discretion</h3></div>
+            <p style="margin:12px 0 0; font-size:14.5px; line-height:1.55; color:var(--muted);">We ensure strict contractual confidentiality on every matter.</p>
+          </div>
+          <div style="">
+            <div style="display:flex; align-items:baseline; gap:12px;"><h3 style="margin:0; font-size:18px; font-weight:600;">Long-Term Perspective</h3></div>
+            <p style="margin:12px 0 0; font-size:14.5px; line-height:1.55; color:var(--muted);">Sustainable value and wealth preservation over short-term speculation.</p>
+          </div>
+        </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= WHY ================= -->
+    
+
+    <!-- ================= CONTACT ================= -->
+    <section data-screen-label="Why XR-SwissInvest" style="position:relative; padding:clamp(88px,11vw,156px) clamp(20px,6vw,96px);">
+      
+    <div style="max-width: 1240px; margin: 0; position: relative" data-reveal="left">
+        <div style="display: flex; align-items: center; gap: 14px; margin-bottom: 26px; flex-direction: row; flex-wrap: nowrap">
+          <span style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.2em; color:var(--accent);">06</span>
+          <span style="width:24px; height:1px; background:var(--line);"></span>
+          <span data-eyebrow="" style="font-family: 'JetBrains Mono',monospace; font-size: 11px; letter-spacing: .2em; color: #111417">WHY XR-SWISSINVEST</span>
+        </div>
+        <h2 style="margin: 0; max-width: none; font-size: clamp(32px,5vw,64px); line-height: 1.06; font-weight: 500; letter-spacing: -.025em; color: #093A94">Access where others<br><span style="color: #093A94; font-size: clamp(32px, 5vw, 64px); letter-spacing: -0.025em">don’t look.</span></h2><p style="margin:24px 0 0; max-width:600px; font-size:16px; line-height:1.6; color:var(--muted);">Most attractive opportunities never reach the public market.<br>XR-SwissInvest leverages a trusted Swiss network to identify, qualify, and connect buyers and sellers of companies, real estate, and art assets.</p>
+
+        <div style="margin-top:32px; display:flex; justify-content:flex-start;">
+          <button data-why-toggle="" type="button" onClick="{{ toggleWhy }}" aria-expanded="{{ whyOpenStr }}" aria-controls="why-panel" style="display:inline-flex; align-items:center; gap:10px; background:transparent; border:none; padding:6px 0; cursor:pointer; color:var(--hero-text); font-family:'Schibsted Grotesk',system-ui,sans-serif; font-size:14px; font-weight:500; letter-spacing:.01em; border-bottom:1px solid color-mix(in srgb, var(--accent) 60%, transparent); text-align:left;" style-hover="border-bottom-color: var(--accent)">
+            <span>Why us</span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transition:transform .4s ease; transform: {{ whyChevTransform }};"><path d="M6 9l6 6 6-6"></path></svg>
+          </button>
+        </div>
+        <div id="why-panel" aria-hidden="{{ whyAriaHidden }}" style="overflow:hidden; transition: max-height .55s ease, opacity .35s ease, margin-top .4s ease; max-height: {{ whyGridMax }}; opacity: {{ whyGridOpacity }}; margin-top: {{ whyGridMargin }};">
+        <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:36px 48px;">
+          <div>
+            <h3 style="margin:0 0 10px; font-size:19px; font-weight:600;">Curated Opportunities</h3>
+            <p style="margin:0; font-size:15px; line-height:1.6; color:var(--muted);">Selective investment opportunities sourced through trusted relationships across Switzerland and beyond.</p>
+          </div>
+          <div>
+            <h3 style="margin:0 0 10px; font-size:19px; font-weight:600;">Off-Market Access</h3>
+            <p style="margin:0; font-size:15px; line-height:1.6; color:var(--muted);">Transactions often unavailable through public channels, providing unique opportunities and reduced competition.</p>
+          </div>
+          <div>
+            <h3 style="margin:0 0 10px; font-size:19px; font-weight:600;">Qualified Network</h3>
+            <p style="margin:0; font-size:15px; line-height:1.6; color:var(--muted);">Direct access to business owners, investors, property professionals, collectors, and intermediaries.</p>
+          </div>
+          <div>
+            <h3 style="margin:0 0 10px; font-size:19px; font-weight:600;">Confidential Transactions</h3>
+            <p style="margin:0; font-size:15px; line-height:1.6; color:var(--muted);">Every discussion and mandate handled with discretion from first contact through completion.</p>
+          </div>
+          <div>
+            <h3 style="margin:0 0 10px; font-size:19px; font-weight:600;">Tailored Search Mandates</h3>
+            <p style="margin:0; font-size:15px; line-height:1.6; color:var(--muted);">Each acquisition or divestment project is structured around specific objectives, criteria, and timelines.</p>
+          </div>
+          <div>
+            <h3 style="margin:0 0 10px; font-size:19px; font-weight:600;">Swiss Perspective</h3>
+            <p style="margin:0; font-size:15px; line-height:1.6; color:var(--muted);">Long experience in the Swiss market, local business culture, and transaction ecosystem.</p>
+          </div>
+        </div>
+        </div>
+      </div></section>
+
+    <!-- ================= FOOTER ================= -->
+    <section id="contact" data-mode="harbor" data-screen-label="Contact" style="position:relative; padding:clamp(88px,11vw,156px) clamp(20px,6vw,96px);">
+      <div style="max-width:1240px; margin:0;" data-reveal="right">
+        <div style="display:flex; align-items:center; gap:14px; margin-bottom:30px;">
+          <span style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.2em; color:var(--accent);">07</span>
+          <span style="width:24px; height:1px; background:var(--line);"></span>
+          <span data-eyebrow="" style="font-family: 'JetBrains Mono',monospace; font-size: 11px; letter-spacing: .2em; color: #212427">CONTACT</span>
+        </div>
+        <h2 onClick="{{ openConsult }}" style="margin: 0; max-width: 16ch; font-size: clamp(34px,5.4vw,72px); line-height: 1.02; font-weight: 500; letter-spacing: -.025em; color: #093A94; cursor: pointer;" style-hover="opacity:0.78">Get in touch!</h2>
+        <p style="margin:24px 0 0; max-width:600px; font-size:clamp(16px,1.4vw,19px); line-height:1.6; color:var(--muted);">Consultations for investment mandates by appointment and in strict confidence. Carefully understand your goals and profile, recommend the right opportunities, and manage the entire acquisition/sale process.</p>
+
+        <div style="display:block;">
+          
+        </div>
+
+        
+      </div>
+    </section><footer style="position:relative; background:var(--bg); border-top:1px solid var(--line); padding:clamp(88px,11vw,156px) clamp(20px,6vw,96px) 40px;">
+      <div style="max-width:1480px; margin:0 auto;">
+        <!-- FOOTER MAIN ROW: identity · details · FAQ -->
+        <div style="display:flex; flex-wrap:wrap; gap:clamp(40px,5vw,72px); justify-content:space-between; align-items:flex-start; margin-bottom:48px; padding-bottom:44px; border-bottom:1px solid var(--line);">
+
+          <!-- identity -->
+          
+
+          <!-- consultations + office (stacked) -->
+          <div style="max-width:360px;">
+            <img data-logo="light" src="assets/logo-light.png" alt="XR-SwissInvest" style="height:34px; width:auto; display:block;">
+            <img data-logo="dark" src="assets/logo-dark.png" alt="XR-SwissInvest" style="height:34px; width:auto; display:block;">
+            <p style="margin: 20px 0 0; font-size: 14.5px; line-height: 1.6; color: var(--muted); text-align: justify; width: 261px; height: 231px; font-family: Schibsted Grotesk">Precision. Discretion. Lasting value. An independent Swiss firm based in Bulle, Canton de Fribourg. We offer curated, often off-market investment opportunity, serving private clients, businesses, real estate actors, and collectors. Every mandate is handled in strict confidence, with the long-term interests of the client at its centre.</p>
+          </div><div style="display:flex; flex-direction:column; gap:32px;">
+            
+            <div>
+              <div style="font-family: 'JetBrains Mono',monospace; font-size: 10.5px; letter-spacing: .2em; color: #EFC80B; margin-bottom: 16px">OFFICE</div>
+              <div data-map-frame="" style="width:320px; max-width:100%; height:172px; border:1px solid var(--line); border-radius:2px; overflow:hidden; background:var(--card);">
+                <div ref="{{ mapRef }}" style="width:100%; height:100%;"></div>
+              </div>
+              <div style="margin-top:14px; font-size:14.5px; line-height:1.7; color:var(--fg);">Avenue de la Gare 8<br>1630 Bulle<br>Canton de Fribourg, Switzerland</div><a href="https://www.openstreetmap.org/?mlat=46.6193&amp;mlon=7.0573#map=18/46.6193/7.0573" target="_blank" rel="noopener" style="display:inline-flex; align-items:center; gap:7px; margin-top:12px; font-size:13.5px; color:var(--fg); text-decoration:none; padding-bottom:3px; border-bottom:1px solid var(--accent);" style-hover="color:var(--accent-ink)">Get directions <span>→</span></a>
+              
+            </div>
+          </div>
+
+          <!-- FAQ (compact, right) -->
+          <div style="flex:1; min-width:320px; max-width:440px;">
+            <div style="display:flex; align-items:center; gap:14px; margin-bottom:14px;">
+              <span style="font-family: 'JetBrains Mono',monospace; font-size: 10.5px; letter-spacing: .2em; color: #efc80b">FREQUENTLY ASKED</span>
+              <span style="flex:1; height:1px; background:var(--line);"></span>
+            </div>
+            <div style="display:flex; flex-direction:column;">
+            <details style="border-top:1px solid var(--line); border-bottom:1px solid var(--line);">
+              <summary style="display:flex; align-items:center; justify-content:space-between; gap:16px; padding:8px 0; cursor:pointer; font-size:12px; font-weight:500;">Are all exchanges with XR-SwissInvest confidential?<span data-plus="" style="color:var(--accent); font-size:17px; transition:transform .25s ease; flex:none;">+</span></summary>
+              <p style="margin:0; padding:0 0 12px; font-size:11.5px; line-height:1.5; color:var(--muted);">Yes. Every discussion and mandate is handled with strict confidentiality and discretion, from first contact through completion.</p>
+            </details>
+            <details style="border-top:1px solid var(--line); border-bottom:1px solid var(--line);">
+              <summary style="display:flex; align-items:center; justify-content:space-between; gap:16px; padding:8px 0; cursor:pointer; font-size:12px; font-weight:500;">What does an investment consultation involve?<span data-plus="" style="color:var(--accent); font-size:17px; transition:transform .25s ease; flex:none;">+</span></summary>
+              <p style="margin:0; padding:0 0 12px; font-size:11.5px; line-height:1.5; color:var(--muted);">A confidential discussion of your objectives and investor profile, a review of any existing opportunity or project, and the steps needed for an acquisition or sale.</p>
+            </details>
+            <details style="border-bottom:1px solid var(--line);">
+              <summary style="display:flex; align-items:center; justify-content:space-between; gap:16px; padding:8px 0; cursor:pointer; font-size:12px; font-weight:500;">Do I need an appointment?<span data-plus="" style="color:var(--accent); font-size:17px; transition:transform .25s ease; flex:none;">+</span></summary>
+              <p style="margin:0; padding:0 0 12px; font-size:11.5px; line-height:1.5; color:var(--muted);">Yes. All consultations are by appointment so we can review your objectives in advance. Reach us at xr-swissinvest.ch to arrange a first discussion.</p>
+            </details>
+            <details style="border-bottom:1px solid var(--line);">
+              <summary style="display:flex; align-items:center; justify-content:space-between; gap:16px; padding:8px 0; cursor:pointer; font-size:12px; font-weight:500;">What investment opportunities does XR-SwissInvest facilitate?<span data-plus="" style="color:var(--accent); font-size:17px; transition:transform .25s ease; flex:none;">+</span></summary>
+              <p style="margin:0; padding:0 0 12px; font-size:11.5px; line-height:1.5; color:var(--muted);">Primarily transactions involving Swiss and international companies (acquisitions, sales, shareholdings), Swiss real estate (residential, commercial, development land), and art and collectible assets including fine art, watches, and jewellery.</p>
+            </details>
+            <details style="border-bottom:1px solid var(--line);">
+              <summary style="display:flex; align-items:center; justify-content:space-between; gap:16px; padding:8px 0; cursor:pointer; font-size:12px; font-weight:500;">Are the investment opportunities publicly available?<span data-plus="" style="color:var(--accent); font-size:17px; transition:transform .25s ease; flex:none;">+</span></summary>
+              <p style="margin:0; padding:0 0 12px; font-size:11.5px; line-height:1.5; color:var(--muted);">Some are publicly available, while a significant number originate from private networks and off-market transactions accessible exclusively through our established Swiss network.</p>
+            </details>
+            <details style="border-bottom:1px solid var(--line);">
+              <summary style="display:flex; align-items:center; justify-content:space-between; gap:16px; padding:8px 0; cursor:pointer; font-size:12px; font-weight:500;">Do you work with international investors?<span data-plus="" style="color:var(--accent); font-size:17px; transition:transform .25s ease; flex:none;">+</span></summary>
+              <p style="margin:0; padding:0 0 12px; font-size:11.5px; line-height:1.5; color:var(--muted);">Yes. XR-SwissInvest assists both Swiss and international investors and clients seeking investment opportunities in Switzerland.</p>
+            </details>
+            </div>
+          </div>
+
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:16px; justify-content:space-between; align-items:center; margin-top:56px; padding-top:24px; border-top:1px solid var(--line); font-size:12.5px; color:var(--muted);">
+          <span>© 2026 XR-SwissInvest. All rights reserved.</span>
+          <span style="font-family:'JetBrains Mono',monospace; letter-spacing:.14em;">XR-SWISSINVEST · BULLE</span>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- FIXED NAVIGATION NEEDLE (bottom-right, persistent) -->
+  <div data-compass="" style="position:fixed; right:clamp(16px,3vw,32px); bottom:clamp(16px,3vw,28px); z-index:15; display:flex; flex-direction:column; align-items:center; gap:9px; pointer-events:none;">
+    <div style="position:relative; width:74px; height:74px; border-radius:50%; border:1px solid var(--line); background:color-mix(in srgb, var(--bg) 72%, transparent); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);">
+      <span style="position:absolute; top:4px; left:50%; transform:translateX(-50%); font-family:'JetBrains Mono',monospace; font-size:8px; color:var(--muted);">N</span>
+      <span style="position:absolute; bottom:4px; left:50%; transform:translateX(-50%); font-family:'JetBrains Mono',monospace; font-size:8px; color:var(--muted);">S</span>
+      <span style="position:absolute; top:50%; left:5px; transform:translateY(-50%); font-family:'JetBrains Mono',monospace; font-size:8px; color:var(--muted);">W</span>
+      <span style="position:absolute; top:50%; right:5px; transform:translateY(-50%); font-family:'JetBrains Mono',monospace; font-size:8px; color:var(--muted);">E</span>
+      <span ref="{{ needleRef }}" style="position:absolute; top:50%; left:50%; width:2px; height:48px; transform:translate(-50%,-50%) rotate(20deg); transform-origin:center center; background:linear-gradient(var(--accent) 0%, var(--accent) 48%, var(--hair) 52%, var(--hair) 100%); border-radius:2px;"></span>
+      <span style="position:absolute; top:50%; left:50%; width:6px; height:6px; transform:translate(-50%,-50%); border-radius:50%; background:var(--fg);"></span>
+    </div>
+    <span style="font-family:'JetBrains Mono',monospace; font-size:8.5px; letter-spacing:.2em; color:var(--muted);">ON BEARING</span>
+  </div>
+
+  <!-- CUSTOM CURSOR -->
+  <div ref="{{ cursorRef }}" style="position: fixed; left: 78px; top: 2px; z-index: 60; pointer-events: none; transform: translate(-300px,-300px); will-change: transform; width: 8px; height: 8px">
+    <div ref="{{ cRingRef }}" style="position:absolute; left:0; top:0; width:36px; height:36px; margin:-18px 0 0 -18px; border:1px solid var(--accent); border-radius:50%; transition:width .22s ease, height .22s ease, margin .22s ease, opacity .22s ease;">
+      <span style="position:absolute; top:-5px; left:50%; width:1px; height:5px; transform:translateX(-50%); background:var(--accent);"></span>
+      <span style="position:absolute; bottom:-5px; left:50%; width:1px; height:5px; transform:translateX(-50%); background:var(--accent);"></span>
+      <span style="position:absolute; left:-5px; top:50%; width:5px; height:1px; transform:translateY(-50%); background:var(--accent);"></span>
+      <span style="position:absolute; right:-5px; top:50%; width:5px; height:1px; transform:translateY(-50%); background:var(--accent);"></span>
+    </div>
+    <span style="position:absolute; left:-9px; top:0; width:18px; height:1px; transform:translateY(-50%); background:var(--hair); opacity:.45;"></span>
+    <span style="position:absolute; top:-9px; left:0; width:1px; height:18px; transform:translateX(-50%); background:var(--hair); opacity:.45;"></span>
+    <span ref="{{ cNeedleRef }}" style="position:absolute; left:0; top:0; width:2px; height:24px; margin:-12px 0 0 -1px; transform:rotate(0deg); transform-origin:center center; background:linear-gradient(var(--accent) 0%, var(--accent) 46%, rgba(0,0,0,0) 54%);"></span>
+    <span style="position: absolute; left: -5px; top: 0; width: 8px; height: 8px; margin: -1.5px 0 0 -1.5px; border-radius: 50%; background: var(--accent)"></span>
+    <span ref="{{ cBearingRef }}" style="position:absolute; left:28px; top:-24px; font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:.12em; color:var(--accent); opacity:0; transition:opacity .22s ease; white-space:nowrap;">000°</span>
+  </div>
+
+  <!-- CONSULTATION MODAL -->
+  <div data-consult-overlay="" onClick="{{ onOverlayClick }}" style="display:none; position:fixed; inset:0; z-index:90; align-items:center; justify-content:center; padding:24px;">
+    <div data-consult-backdrop="" aria-hidden="true" style="position:absolute; inset:0; background:color-mix(in srgb, #000 56%, transparent); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);"></div>
+    <div role="dialog" aria-modal="true" style="position:relative; z-index:1; width:100%; max-width:900px; max-height:calc(100vh - 48px); overflow:auto; background:var(--card); border:1px solid var(--line); border-radius:2px; box-shadow:0 30px 80px rgba(0,0,0,.34); padding:clamp(26px,4vw,44px); font-family:'Schibsted Grotesk',system-ui,sans-serif; -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;">
+      <button type="button" aria-label="Close" onClick="{{ closeConsult }}" style="position:absolute; top:16px; right:16px; width:34px; height:34px; display:flex; align-items:center; justify-content:center; background:transparent; border:1px solid var(--line); border-radius:999px; cursor:pointer; color:var(--fg);" style-hover="border-color:var(--hair)">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"></path></svg>
+      </button>
+
+      <!-- FORM -->
+      <form data-consult-form="" data-form="" onSubmit="{{ submitConsult }}" style="display:block;">
+        <div data-consult-grid="" style="display:flex; flex-wrap:wrap; align-items:stretch; gap:clamp(24px,3.4vw,38px);">
+        <div data-consult-form-col="" style="flex:2 1 320px; min-width:0;">
+        <div style="display:flex; align-items:center; gap:14px; margin-bottom:14px;">
+          <span style="width:24px; height:1px; background:var(--accent);"></span>
+          <span style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.2em; color:var(--muted);">CONSULTATION REQUEST</span>
+        </div>
+        <h2 style="margin:0 0 8px; font-size:clamp(26px,3.4vw,34px); line-height:1.05; font-weight:500; letter-spacing:-.02em; color:var(--hero-text);">Request an appointment</h2>
+        <p style="margin:0 0 26px; font-size:14.5px; line-height:1.55; color:var(--muted);">Share a few details and we will be in touch to arrange a confidential consultation.</p>
+
+        <div style="display:flex; flex-direction:column; gap:18px;">
+          <label style="display:flex; flex-direction:column; gap:7px;">
+            <span style="font-family:'JetBrains Mono',monospace; font-size:10.5px; letter-spacing:.16em; color:var(--muted);">FULL NAME</span>
+            <input name="name" type="text" required="" style="width:100%; box-sizing:border-box; background:transparent; border:1px solid var(--line); border-radius:2px; padding:12px 14px; font-family:inherit; font-size:15px; color:var(--fg); outline:none; transition:border-color .25s ease;" style-focus="border-color:var(--accent)">
+          </label>
+          <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:18px;">
+            <label style="display:flex; flex-direction:column; gap:7px;">
+              <span style="font-family:'JetBrains Mono',monospace; font-size:10.5px; letter-spacing:.16em; color:var(--muted);">EMAIL</span>
+              <input name="email" type="email" required="" style="width:100%; box-sizing:border-box; background:transparent; border:1px solid var(--line); border-radius:2px; padding:12px 14px; font-family:inherit; font-size:15px; color:var(--fg); outline:none; transition:border-color .25s ease;" style-focus="border-color:var(--accent)">
+            </label>
+            <label style="display:flex; flex-direction:column; gap:7px;">
+              <span style="font-family:'JetBrains Mono',monospace; font-size:10.5px; letter-spacing:.16em; color:var(--muted);">PHONE</span>
+              <input name="phone" type="tel" style="width:100%; box-sizing:border-box; background:transparent; border:1px solid var(--line); border-radius:2px; padding:12px 14px; font-family:inherit; font-size:15px; color:var(--fg); outline:none; transition:border-color .25s ease;" style-focus="border-color:var(--accent)">
+            </label>
+          </div>
+          <label style="display:flex; flex-direction:column; gap:7px;">
+            <span style="font-family:'JetBrains Mono',monospace; font-size:10.5px; letter-spacing:.16em; color:var(--muted);">AREA OF INTEREST</span>
+            <select name="interest" style="width:100%; box-sizing:border-box; background:transparent; border:1px solid var(--line); border-radius:2px; padding:12px 14px; font-family:inherit; font-size:15px; color:var(--fg); outline:none; cursor:pointer; transition:border-color .25s ease;" style-focus="border-color:var(--accent)">
+              <option value="General enquiry">General enquiry</option>
+              <option value="Companies">Companies</option>
+              <option value="Real estate">Real estate</option>
+              <option value="Art &amp; collectibles">Art &amp; collectibles</option>
+            </select>
+          </label>
+          <label style="display:flex; flex-direction:column; gap:7px;">
+            <span style="font-family:'JetBrains Mono',monospace; font-size:10.5px; letter-spacing:.16em; color:var(--muted);">MESSAGE</span>
+            <textarea name="message" rows="4" required="" style="width:100%; box-sizing:border-box; background:transparent; border:1px solid var(--line); border-radius:2px; padding:12px 14px; font-family:inherit; font-size:15px; line-height:1.5; color:var(--fg); outline:none; resize:vertical; min-height:104px; transition:border-color .25s ease;" style-focus="border-color:var(--accent)"></textarea>
+          </label>
+        </div>
+
+        <div data-status="" style="margin-top:14px; font-size:13px; line-height:1.5; color:var(--muted);"></div>
+        <button data-mailto="" type="button" onClick="{{ mailtoFallbackClick }}" style="display:none; align-items:center; gap:8px; margin-top:12px; background:transparent; border:1px solid var(--line); cursor:pointer; font-size:13.5px; color:var(--fg); padding:10px 16px; border-radius:2px; font-family:inherit;" style-hover="border-color:var(--hair)">Email us directly</button>
+
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:16px; margin-top:22px;">
+          <button data-submit="" type="submit" style="display:inline-flex; align-items:center; gap:10px; border:none; cursor:pointer; font-size:15px; font-weight:500; color:#1A1A1A; background:var(--accent); padding:14px 26px; border-radius:2px; font-family:inherit;" style-hover="background:var(--accent-ink)">Send request <span>→</span></button>
+          <span style="font-size:12px; line-height:1.5; color:var(--muted); max-width:230px;">Sent in strict confidence — used only to arrange your consultation.</span>
+        </div>
+        </div><!-- /form col -->
+
+        <aside data-consult-info="" style="flex:1 1 232px; min-width:0; box-sizing:border-box; align-self:stretch;">
+          <div style="background:color-mix(in srgb, var(--accent) 10%, var(--card)); border:1px solid var(--line); border-radius:2px; padding:26px 22px; display:flex; flex-direction:column; gap:22px; height:100%; box-sizing:border-box;">
+
+            <div style="display:flex; gap:14px; align-items:flex-start;">
+              <span style="flex:0 0 auto; width:42px; height:42px; display:flex; align-items:center; justify-content:center; border-radius:2px; background:color-mix(in srgb, var(--accent) 26%, var(--card)); color:var(--accent-ink);">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v5c0 5-3.5 9-8 10-4.5-1-8-5-8-10V6l8-3z"></path><rect x="9.2" y="11" width="5.6" height="5" rx="0.6"></rect><path d="M10.6 11V9.5a1.4 1.4 0 0 1 2.8 0V11"></path></svg>
+              </span>
+              <div style="min-width:0;">
+                <h3 style="margin:0 0 8px; font-size:15.5px; line-height:1.25; font-weight:500; letter-spacing:-.01em; color:var(--hero-text);">Confidential by our commitment</h3>
+                <p style="margin:0; font-size:12.5px; line-height:1.55; color:var(--muted);">Your information is treated with the highest level of confidentiality and used solely to arrange your consultation.</p>
+              </div>
+            </div>
+
+            <div style="height:1px; background:var(--line);"></div>
+
+            <div style="display:flex; gap:14px; align-items:flex-start;">
+              <span style="flex:0 0 auto; width:42px; height:42px; display:flex; align-items:center; justify-content:center; border-radius:2px; background:color-mix(in srgb, var(--accent) 26%, var(--card)); color:var(--accent-ink);">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3.2 2"></path></svg>
+              </span>
+              <div style="min-width:0;">
+                <h3 style="margin:0 0 8px; font-size:15.5px; line-height:1.25; font-weight:500; letter-spacing:-.01em; color:var(--hero-text);">Response within 1 business day</h3>
+                <p style="margin:0; font-size:12.5px; line-height:1.55; color:var(--muted);">Our team will be in touch to schedule a convenient time.</p>
+              </div>
+            </div>
+
+            <div style="height:1px; background:var(--line);"></div>
+
+            <div style="display:flex; gap:14px; align-items:flex-start;">
+              <span style="flex:0 0 auto; width:42px; height:42px; display:flex; align-items:center; justify-content:center; border-radius:2px; background:color-mix(in srgb, var(--accent) 26%, var(--card)); color:var(--accent-ink);">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="5.5"></circle><path d="M8.5 13.5L6.5 21l3.5-2 2 2 2-2 3.5 2-2-7.5"></path></svg>
+              </span>
+              <div style="min-width:0;">
+                <h3 style="margin:0 0 8px; font-size:15.5px; line-height:1.25; font-weight:500; letter-spacing:-.01em; color:var(--hero-text);">No obligation</h3>
+                <p style="margin:0; font-size:12.5px; line-height:1.55; color:var(--muted);">This initial conversation is completely without obligation.</p>
+              </div>
+            </div>
+
+          </div>
+        </aside>
+        </div><!-- /grid -->
+      </form>
+
+      <!-- SUCCESS -->
+      <div data-consult-success="" style="display:none; padding:8px 0; max-width:520px;">
+        <div style="display:flex; align-items:center; justify-content:center; width:54px; height:54px; border-radius:999px; border:1px solid var(--accent); color:var(--accent); margin-bottom:22px;">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"></path></svg>
+        </div>
+        <h2 style="margin:0 0 10px; font-size:clamp(24px,3vw,30px); font-weight:500; letter-spacing:-.02em; color:var(--hero-text);">Request sent</h2>
+        <p style="margin:0 0 26px; font-size:15px; line-height:1.6; color:var(--muted);">Thank you. We have received your request and will be in touch shortly to arrange your consultation.</p>
+        <button type="button" onClick="{{ closeConsult }}" style="display:inline-flex; align-items:center; gap:10px; border:1px solid var(--line); background:transparent; cursor:pointer; font-size:15px; font-weight:500; color:var(--fg); padding:13px 24px; border-radius:2px; font-family:inherit;" style-hover="border-color:var(--hair)">Close</button>
+      </div>
+    </div>
+  </div>
+
 </div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;accent&quot;:{&quot;editor&quot;:&quot;color&quot;,&quot;default&quot;:&quot;#e1ded0&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;options&quot;:[&quot;#E0BC63&quot;,&quot;#C8A24B&quot;,&quot;#1F4FA0&quot;,&quot;#14161A&quot;]},&quot;startDark&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;}}">
+class Component extends DCLogic {
+  chartRef = React.createRef();
+  mapRef = React.createRef();
+  rootRef = React.createRef();
+  needleRef = React.createRef();
+  cursorRef = React.createRef();
+  cRingRef = React.createRef();
+  cNeedleRef = React.createRef();
+  cBearingRef = React.createRef();
+  state = { dark: false, lang: 'en', mobileMenuOpen: false, serveOpen: false, investOpen: false, approachOpen: false, whyOpen: false };
 
-<div class="container">
+  toggleServe = (e) => {
+    if (e && e.preventDefault) e.preventDefault();
+    this.setState({ serveOpen: !this.state.serveOpen });
+  };
 
-<div class="grid">
+  toggleInvest = (e) => {
+    if (e && e.preventDefault) e.preventDefault();
+    this.setState({ investOpen: !this.state.investOpen });
+  };
 
-<div class="card">
-<h3>Visitors</h3>
-<div id="visitors" class="metric">--</div>
-</div>
+  toggleApproach = (e) => {
+    if (e && e.preventDefault) e.preventDefault();
+    this.setState({ approachOpen: !this.state.approachOpen });
+  };
 
-<div class="card">
-<h3>CPU Usage</h3>
-<div id="cpu" class="metric">--</div>
-</div>
+  toggleWhy = (e) => {
+    if (e && e.preventDefault) e.preventDefault();
+    this.setState({ whyOpen: !this.state.whyOpen });
+  };
 
-<div class="card">
-<h3>Memory</h3>
-<div id="memory" class="metric">--</div>
-</div>
+  componentDidMount() {
+    this.mouse = { cx: -9999, cy: -9999, active: false, clientX: -300, clientY: -300 };
+    this.cur = { x: -300, y: -300, heading: 0, mode: 'idle' };
+    this.reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-<div class="card">
-<h3>Status</h3>
-<div id="status" class="metric">--</div>
-</div>
+    const startDark = !!this.props.startDark;
+    this.applyTheme(startDark);
+    if (startDark) this.setState({ dark: true });
+    if (this.props.accent) this.rootRef.current.style.setProperty('--accent', this.props.accent);
 
-</div>
+    // language
+    this.initI18n();
+    let savedLang = 'en';
+    try { savedLang = localStorage.getItem('xr_lang') || 'en'; } catch (e) {}
+    if (!['en','fr','zh'].includes(savedLang)) savedLang = 'en';
+    this.translateAll(savedLang);
+    if (savedLang !== 'en') this.setState({ lang: savedLang });
+    else this.updateLangUI('en');
+    this.langMenuOpen = false;
+    this._onDocClick = (e) => {
+      if (this.langMenuOpen && !(e.target.closest && e.target.closest('[data-lang-wrap]'))) this.closeLangMenu();
+    };
+    document.addEventListener('click', this._onDocClick);
 
-</div>
+    // consultation form modal
+    this.consultEmail = 'contact' + '@' + 'etude-ruffieux.ch';
+    this.modalOpen = false;
+    this.formState = 'idle';
+    this._onKey = (e) => { if (e.key === 'Escape' && this.modalOpen) this.closeConsult(); };
+    document.addEventListener('keydown', this._onKey);
 
-<footer>
-Powered by Node.js + Express
-</footer>
+    const cv = this.chartRef.current;
+    this.bctx = cv.getContext('2d');
+    // compass-rose anchor points (normalised) — biased right/centre, clear of the headline
+    this.roseDefs = [
+      { nx: 0.80, ny: 0.30 },
+      { nx: 0.33, ny: 0.70 },
+      { nx: 0.58, ny: 0.13 },
+      { nx: 0.07, ny: 0.42 },
+      { nx: 0.93, ny: 0.82 },
+    ];
+    this.roses = [];
+    this.chartHX = null; this.chartHY = null; this.chartDirty = false; this.lastChartDraw = 0;
+    this.resize();
 
-<script>
-async function refreshData() {
-  const res = await fetch("/api/stats");
-  const data = await res.json();
+    this._onResize = () => { this.resize(); };
+    window.addEventListener('resize', this._onResize);
 
-  document.getElementById("visitors").innerText = data.visitors;
-  document.getElementById("cpu").innerText = data.cpu + "%";
-  document.getElementById("memory").innerText = data.memory + "%";
-  document.getElementById("status").innerText = data.status;
+    this._onMove = (e) => {
+      const pt = e.touches ? e.touches[0] : e;
+      const r = cv.getBoundingClientRect();
+      this.mouse.cx = pt.clientX - r.left;
+      this.mouse.cy = pt.clientY - r.top;
+      this.mouse.active = true;
+      this.mouse.clientX = pt.clientX;
+      this.mouse.clientY = pt.clientY;
+      this.chartHX = this.mouse.cx; this.chartHY = this.mouse.cy; this.chartDirty = true;
+      this.updateNeedle(pt.clientX, pt.clientY);
+    };
+    this._onLeave = () => { this.mouse.active = false; this.chartHX = null; this.chartHY = null; this.chartDirty = true; };
+    window.addEventListener('mousemove', this._onMove);
+    window.addEventListener('touchmove', this._onMove, { passive: true });
+    window.addEventListener('mouseout', this._onLeave);
+
+    // Per-section particle mode + reveal are driven from the rAF loop
+    // (IntersectionObserver is unreliable in some embed runtimes).
+    this.modeSections = Array.from(this.rootRef.current.querySelectorAll('[data-mode]')).map((el) => ({ el, mode: el.dataset.mode }));
+
+    // Nav tabs: light-gold ring follows the section in view
+    this.navTabs = Array.from(this.rootRef.current.querySelectorAll('[data-navtab]')).map((el) => {
+      const id = (el.getAttribute('href') || '').replace('#', '');
+      return { el, section: id ? this.rootRef.current.querySelector('#' + id) : null };
+    }).filter((t) => t.section);
+    this.activeTab = null;
+
+    // Sections reveal from the sides, scroll-linked (long travel for a smooth glide)
+    this.revealDist = () => Math.min(300, window.innerWidth * 0.22);
+    this.revealEls = Array.from(this.rootRef.current.querySelectorAll('[data-reveal]')).map((el) => {
+      const d = el.getAttribute('data-reveal');
+      return { el, sx: d === 'right' ? 1 : d === 'left' ? -1 : 0, sy: d === 'up' ? 1 : 0 };
+    });
+    if (this.reduced) {
+      this.revealEls.forEach((r) => { r.el.style.opacity = '1'; r.el.style.transform = 'none'; });
+    } else {
+      const dist = this.revealDist();
+      this.revealEls.forEach((r) => {
+        r.el.style.opacity = '0';
+        r.el.style.transform = 'translate3d(' + (r.sx * dist) + 'px,' + (r.sy * 40) + 'px,0)';
+        r.el.style.willChange = 'opacity, transform';
+      });
+    }
+    this.revealStart = (window.performance && performance.now) ? performance.now() : Date.now();
+
+    // Footer slides up from below + fades in as it enters the viewport,
+    // and unmounts visually when scrolled away.
+    this.footerEl = this.rootRef.current.querySelector('footer');
+    if (this.footerEl) {
+      this.footerEl.style.willChange = 'opacity, transform';
+      this.footerEl.style.transition = 'opacity 0.18s linear, transform 0.18s linear';
+      if (this.reduced) {
+        this.footerEl.style.opacity = '1';
+        this.footerEl.style.transform = 'none';
+      } else {
+        this.footerEl.style.opacity = '0';
+        this.footerEl.style.transform = 'translate3d(0,220px,0)';
+      }
+    }
+
+    // Header staggered slide-up on load (rAF-driven)
+    const navEls = Array.from(this.rootRef.current.querySelectorAll('header a, header button'));
+    this.riseEls = navEls.map((el, i) => ({ el, delay: 150 + i * 80 }));
+    if (this.reduced) {
+      this.riseEls.forEach((r) => { r.el.style.opacity = '1'; r.el.style.transform = 'none'; });
+      this.riseEls = null;
+    } else {
+      this.riseEls.forEach((r) => { r.el.style.opacity = '0'; r.el.style.transform = 'translateY(20px)'; r.el.style.willChange = 'opacity, transform'; });
+      this.riseStart = (window.performance && performance.now) ? performance.now() : Date.now();
+    }
+
+    // Use the normal system cursor (custom compass cursor disabled)
+    this.rootRef.current.removeAttribute('data-cursor');
+    if (this.cursorRef.current) this.cursorRef.current.style.display = 'none';
+
+    this._onOver = (e) => {
+      const t = e.target;
+      let mode = 'idle';
+      if (t.closest && t.closest('a,button,summary')) mode = 'lock';
+      else if (t.closest && t.closest('h1,h2,h3,p,li')) mode = 'text';
+      this.setCursorMode(mode);
+    };
+    this.rootRef.current.addEventListener('mouseover', this._onOver, true);
+
+    this._onVis = () => {
+      if (document.hidden) { cancelAnimationFrame(this.raf); this.raf = null; }
+      else if (!this.raf) { this.raf = requestAnimationFrame(this.loop); }
+    };
+    document.addEventListener('visibilitychange', this._onVis);
+
+    this.loop = this.loop.bind(this);
+    this.raf = requestAnimationFrame(this.loop);
+    this.initMap();
+  }
+
+  componentDidUpdate(prev) {
+    if (prev.accent !== this.props.accent && this.props.accent) {
+      this.rootRef.current.style.setProperty('--accent', this.props.accent);
+      if (this.bctx) this.drawChart(this.chartHX, this.chartHY);
+    }
+    // React re-render restores the authored English literals — re-apply the active language
+    this.translateAll(this.state.lang);
+    // ...and restores the menu's hardcoded display:none — re-assert if it should be open
+    this.applyLangMenu();
+    this.applyModal();
+  }
+
+  applyLangMenu() {
+    const root = this.rootRef.current; if (!root) return;
+    const menu = root.querySelector('[data-lang-menu]');
+    const caret = root.querySelector('[data-lang-caret]');
+    if (menu) menu.style.display = this.langMenuOpen ? 'block' : 'none';
+    if (caret) caret.style.transform = this.langMenuOpen ? 'rotate(180deg)' : 'rotate(0deg)';
+  }
+
+  initI18n() {
+    const data = this.i18nData();
+    this.dicts = { fr: data.fr, zh: data.zh };
+    this.toEN = {};
+    for (const en in data.fr) this.toEN[en] = en;
+    for (const en in data.fr) { const v = data.fr[en]; if (v) this.toEN[v] = en; }
+    for (const en in data.zh) { const v = data.zh[en]; if (v) this.toEN[v] = en; }
+    this.i18nReady = true;
+  }
+
+  translateAll(lang) {
+    if (!this.i18nReady || !this.rootRef.current) return;
+    const dict = lang === 'en' ? null : this.dicts[lang];
+    const walker = document.createTreeWalker(this.rootRef.current, NodeFilter.SHOW_TEXT);
+    let node;
+    while ((node = walker.nextNode())) {
+      const raw = node.nodeValue;
+      const m = raw.match(/^(\s*)([\s\S]*?)(\s*)$/);
+      if (!m) continue;
+      const core = m[2].replace(/\u00a0/g, ' ').trim();
+      if (!core) continue;
+      const en = this.toEN[core];
+      if (en === undefined) continue;
+      const target = (lang === 'en') ? en : (dict[en] || en);
+      const next = m[1] + target + m[3];
+      if (node.nodeValue !== next) node.nodeValue = next;
+    }
+    this.updateLangUI(lang);
+    try { document.documentElement.lang = lang; } catch (e) {}
+  }
+
+  updateLangUI(lang) {
+    const root = this.rootRef.current; if (!root) return;
+    const cur = root.querySelector('[data-lang-current]');
+    if (cur) cur.textContent = ({ en: 'EN', fr: 'FR', zh: '中文' })[lang] || 'EN';
+    root.querySelectorAll('[data-lang-opt]').forEach((b) => {
+      const on = b.getAttribute('data-lang-opt') === lang;
+      b.style.background = on ? 'color-mix(in srgb, var(--accent) 13%, transparent)' : 'transparent';
+      b.style.fontWeight = on ? '600' : '400';
+      const c = b.querySelector('[data-check]');
+      if (c) c.style.opacity = on ? '1' : '0';
+    });
+  }
+
+  openLangMenu() {
+    this.langMenuOpen = true;
+    this.applyLangMenu();
+  }
+  closeLangMenu() {
+    this.langMenuOpen = false;
+    this.applyLangMenu();
+  }
+  toggleLangMenu = (e) => {
+    if (e && e.stopPropagation) e.stopPropagation();
+    if (this.langMenuOpen) this.closeLangMenu(); else this.openLangMenu();
+  };
+
+  i18nData() {
+    return {
+      fr: {
+        "About Us": "À propos",
+        "Who We Serve": "Qui nous servons",
+        "Investment Areas": "Domaines d'investissement",
+        "Our Approach": "Notre approche",
+        "about us": "à propos",
+        "who we serve": "qui nous servons",
+        "investment areas": "domaines d'investissement",
+        "our approach": "notre approche",
+        "Our investment areas": "Nos domaines d'investissement",
+        "Our investment sectors": "Nos secteurs d'investissement",
+        "Why us": "Pourquoi nous",
+        "Book a consultation": "Prendre rendez-vous",
+        "Your Swiss Steward": "Votre intendant suisse",
+        "in legal and investment matters!": "en matière juridique et d'investissement !",
+        "An independent Swiss legal and investment firm in Bulle, providing discreet counsel and strategic guidance for private clients, businesses, real estate actors, and public bodies.": "Un cabinet suisse indépendant de droit et d'investissement à Bulle, offrant conseil discret et accompagnement stratégique aux particuliers, entreprises, acteurs immobiliers et collectivités publiques.",
+        "Explore the firm": "Découvrir le cabinet",
+        "WHO WE SERVE": "QUI NOUS SERVONS",
+        "One vision,": "Une vision,",
+        "four horizons.": "quatre horizons.",
+        "Swiss–Invest advises and represents private clients, businesses, real estate actors, and public bodies across legal matters and investment opportunities.": "Swiss–Invest conseille et représente les particuliers, les entreprises, les acteurs immobiliers et les collectivités publiques, tant en matière juridique que d'opportunités d'investissement.",
+        "i. Private Clients & Families": "i. Particuliers & familles",
+        "Divorce, separation & partnership dissolution": "Divorce, séparation & dissolution de partenariat",
+        "Child custody & parental authority": "Garde d'enfants & autorité parentale",
+        "Estate & inheritance disputes": "Successions & litiges héréditaires",
+        "Employment & insurance claims": "Droit du travail & prétentions d'assurance",
+        "Criminal defence & victim assistance": "Défense pénale & aide aux victimes",
+        "ii. Businesses & Entrepreneurs": "ii. Entreprises & entrepreneurs",
+        "Commercial contracts & negotiations": "Contrats commerciaux & négociations",
+        "Company law — SA & Sàrl matters": "Droit des sociétés — SA & Sàrl",
+        "M&A & corporate restructuring": "Fusions-acquisitions & restructurations",
+        "IP & unfair competition": "Propriété intellectuelle & concurrence déloyale",
+        "Commercial litigation & bankruptcy": "Contentieux commercial & faillite",
+        "iii. Real Estate & Construction": "iii. Immobilier & construction",
+        "Lease & rental law": "Droit du bail & location",
+        "Construction contracts & SIA standards": "Contrats de construction & normes SIA",
+        "Building defect & warranty disputes": "Défauts de construction & litiges de garantie",
+        "Transactions & conveyancing": "Transactions & actes notariés",
+        "Spatial & urban planning": "Aménagement du territoire & urbanisme",
+        "iv. Public & Administrative": "iv. Public & administratif",
+        "Municipal law & procedures": "Droit communal & procédures",
+        "Public procurement & tendering": "Marchés publics & appels d'offres",
+        "Residence permits & immigration": "Permis de séjour & immigration",
+        "Tax & fiscal disputes": "Litiges fiscaux & impôts",
+        "Administrative appeals": "Recours administratifs",
+        "INVESTMENT ADVISORY": "CONSEIL EN INVESTISSEMENT",
+        "Curated, confidential, often off the market.": "Sélectionné, confidentiel, souvent hors marché.",
+        "We identify, select, and present high-quality opportunities across three core sectors — drawing on an established network of investors, business owners, and specialists.": "Nous identifions, sélectionnons et présentons des opportunités de premier ordre dans trois secteurs clés — en nous appuyant sur un réseau établi d'investisseurs, de dirigeants et de spécialistes.",
+        "01 — BUSINESS": "01 — ENTREPRISES",
+        "Business Investments": "Investissements d'entreprise",
+        "Swiss and international companies with strong development, succession, or value-creation potential.": "Des entreprises suisses et internationales à fort potentiel de développement, de succession ou de création de valeur.",
+        "Acquisitions & sales": "Acquisitions & ventes",
+        "Shareholdings": "Participations",
+        "Succession": "Succession",
+        "SME & capital intro": "PME & mise en relation de capitaux",
+        "02 — REAL ESTATE": "02 — IMMOBILIER",
+        "Real Estate Investments": "Investissements immobiliers",
+        "Swiss property aligned with each client's financial, strategic, and wealth-management objectives.": "Des biens immobiliers suisses en adéquation avec les objectifs financiers, stratégiques et patrimoniaux de chaque client.",
+        "Residential": "Résidentiel",
+        "Commercial & mixed-use": "Commercial & mixte",
+        "Development land": "Terrains à bâtir",
+        "Off-market": "Hors marché",
+        "03 — PRICELESS ASSETS": "03 — ACTIFS D'EXCEPTION",
+        "Art & Collectible Assets": "Art & actifs de collection",
+        "Prestige assets and collectibles as alternative investment vehicles and diversification instruments.": "Des actifs de prestige et objets de collection comme véhicules d'investissement alternatifs et instruments de diversification.",
+        "Fine art": "Œuvres d'art",
+        "Watches & jewellery": "Montres & joaillerie",
+        "Rare & historical": "Rares & historiques",
+        "Private collections": "Collections privées",
+        "OUR APPROACH": "NOTRE APPROCHE",
+        "Set the course,": "Fixez le cap,",
+        "trim the risk,": "réduisez le risque,",
+        "and": "et",
+        "steer toward value.": "cap sur la valeur.",
+        "Every mandate follows the same discipline — careful analysis before action, and a measured judgement of risk against long-term consequence.": "Chaque mandat suit la même discipline — une analyse attentive avant d'agir, et une appréciation mesurée du risque face aux conséquences à long terme.",
+        "Strategic Foresight": "Vision stratégique",
+        "Decisions weighed for their lasting consequences, not just the immediate term.": "Des décisions pesées pour leurs conséquences durables, et pas seulement à court terme.",
+        "Legal Rigour": "Rigueur juridique",
+        "Facts, documents, obligations, and procedural risk examined before any recommendation.": "Faits, documents, obligations et risques de procédure examinés avant toute recommandation.",
+        "Selective Discipline": "Discipline sélective",
+        "Only opportunities with genuine value-creation potential, matched to each profile.": "Uniquement des opportunités au véritable potentiel de création de valeur, adaptées à chaque profil.",
+        "Focused Commitment": "Engagement ciblé",
+        "Each mandate handled individually — never treated as a routine file.": "Chaque mandat est traité individuellement — jamais comme un dossier de routine.",
+        "Discretion": "Discrétion",
+        "Attorney–client privilege and strict contractual confidentiality on every matter.": "Le secret professionnel et une stricte confidentialité contractuelle sur chaque dossier.",
+        "Long-Term Perspective": "Perspective à long terme",
+        "Sustainable value and wealth preservation over short-term speculation.": "Valeur durable et préservation du patrimoine plutôt que spéculation à court terme.",
+        "WHY SWISS-INVEST": "POURQUOI SWISS-INVEST",
+        "Independent by nature,": "Indépendant par nature,",
+        "coordinated by design.": "coordonné par conception.",
+        "Few firms bring legal counsel and investment advisory under one roof.": "Peu de cabinets réunissent conseil juridique et conseil en investissement sous un même toit.",
+        "The advantages below are the ones clients return for.": "Les atouts ci-dessous sont ceux pour lesquels les clients reviennent.",
+        "Dual Expertise": "Double expertise",
+        "Swiss legal precision and investment-transaction experience within one integrated firm — a single trusted advisor for both.": "La précision juridique suisse et l'expérience des transactions d'investissement au sein d'un cabinet intégré — un seul conseiller de confiance pour les deux.",
+        "Curated Access": "Accès sélectionné",
+        "Selective, often off-market opportunities sourced through an established network across Switzerland.": "Des opportunités sélectionnées, souvent hors marché, issues d'un réseau établi à travers la Suisse.",
+        "Qualified Network": "Réseau qualifié",
+        "Direct reach into investors, entrepreneurs, real estate professionals, and asset specialists — Swiss and international.": "Un accès direct aux investisseurs, entrepreneurs, professionnels de l'immobilier et spécialistes d'actifs — suisses et internationaux.",
+        "Strict Confidentiality": "Confidentialité stricte",
+        "Every mandate handled with the highest professional secrecy and respect for attorney–client privilege.": "Chaque mandat traité avec le plus haut secret professionnel et le respect du secret de l'avocat.",
+        "Tailored Approach": "Approche sur mesure",
+        "Every engagement structured around the client's specific objectives, risk profile, and long-term interests.": "Chaque mission structurée autour des objectifs propres au client, de son profil de risque et de ses intérêts à long terme.",
+        "Independence": "Indépendance",
+        "Full professional independence, in compliance with Swiss privilege and the rules of the Fribourg Bar.": "Une pleine indépendance professionnelle, conforme au secret suisse et aux règles du Barreau de Fribourg.",
+        "CONTACT": "CONTACT",
+        "Get in touch!": "Contactez-nous !",
+        "Two initial consultations —": "Deux consultations initiales —",
+        "for legal matters, and investment mandates.": "pour les questions juridiques et les mandats d'investissement.",
+        "Both by appointment, both in strict confidence.": "Toutes deux sur rendez-vous, et en toute confidentialité.",
+        "LEGAL CONSULTATION": "CONSULTATION JURIDIQUE",
+        "An initial personalised legal assessment with the team at our office in Bulle.": "Une première évaluation juridique personnalisée avec l'équipe, à notre bureau de Bulle.",
+        "Hours": "Horaires",
+        "Mon–Thu · 16:30–18:00": "Lun–Jeu · 16h30–18h00",
+        "Fee": "Tarif",
+        "CHF 30 · 30 minutes": "CHF 30 · 30 minutes",
+        "Booking": "Réservation",
+        "By appointment": "Sur rendez-vous",
+        "INVESTMENT CONSULTATION": "CONSULTATION D'INVESTISSEMENT",
+        "A confidential discussion of objectives, acquisition plans, or divestment projects.": "Un échange confidentiel sur vos objectifs, projets d'acquisition ou de cession.",
+        "Understand your objectives & investor profile": "Comprendre vos objectifs & votre profil d'investisseur",
+        "Review an existing opportunity or project": "Examiner une opportunité ou un projet existant",
+        "Define suitable criteria & next steps": "Définir des critères adaptés & les prochaines étapes",
+        "Swiss-Invest — Legal & Investment Advisory": "Swiss-Invest — Conseil juridique & en investissement",
+        "Request an appointment": "Demander un rendez-vous",
+        "Precision. Discretion. Lasting value. An independent Swiss legal & investment advisory firm based in Bulle, Canton de Fribourg. We unite rigorous legal counsel with curated, often off-market investment opportunity under a single roof — serving private clients, businesses, real estate actors, and public bodies. Every mandate is handled in strict confidence, with the long-term interests of the client at its centre.": "Précision. Discrétion. Valeur durable. Un cabinet suisse indépendant de conseil juridique et d'investissement établi à Bulle, canton de Fribourg. Nous réunissons un conseil juridique rigoureux et des opportunités d'investissement sélectionnées, souvent hors marché, sous un même toit — au service des particuliers, des entreprises, des acteurs immobiliers et des collectivités publiques. Chaque mandat est traité en toute confidentialité, avec les intérêts à long terme du client au centre.",
+        "CONSULTATIONS": "CONSULTATIONS",
+        "Legal · Mon–Thu 16:30–18:00": "Juridique · Lun–Jeu 16h30–18h00",
+        "Investment · By appointment": "Investissement · Sur rendez-vous",
+        "OFFICE": "BUREAU",
+        "Get directions": "Itinéraire",
+        "Canton de Fribourg, Switzerland": "Canton de Fribourg, Suisse",
+        "FREQUENTLY ASKED": "QUESTIONS FRÉQUENTES",
+        "Are all exchanges with the lawyer confidential?": "Tous les échanges avec l'avocat sont-ils confidentiels ?",
+        "Yes. All exchanges are covered by professional secrecy (attorney–client privilege) and handled with strict confidentiality in accordance with Swiss Bar rules and applicable law.": "Oui. Tous les échanges sont couverts par le secret professionnel (secret de l'avocat) et traités en stricte confidentialité, conformément aux règles du Barreau suisse et au droit applicable.",
+        "Can a dispute be resolved without going to court?": "Un litige peut-il être résolu sans aller au tribunal ?",
+        "Where appropriate, the firm can negotiate, mediate, or facilitate conciliation on your behalf — before, during, or instead of formal court proceedings.": "Le cas échéant, le cabinet peut négocier, médier ou favoriser une conciliation en votre nom — avant, pendant ou en lieu et place d'une procédure judiciaire formelle.",
+        "Do I need an appointment for a legal consultation?": "Faut-il un rendez-vous pour une consultation juridique ?",
+        "Yes. All consultations are by appointment so the firm can review your situation in advance. Legal consultations are available Monday to Thursday, 16:30–18:00, at a fixed fee of CHF 30 for 30 minutes.": "Oui. Toutes les consultations se font sur rendez-vous afin que le cabinet puisse examiner votre situation au préalable. Les consultations juridiques ont lieu du lundi au jeudi, de 16h30 à 18h00, au tarif fixe de CHF 30 pour 30 minutes.",
+        "What investment opportunities does Swiss-Invest facilitate?": "Quelles opportunités d'investissement Swiss-Invest facilite-t-il ?",
+        "Primarily transactions involving Swiss companies (acquisitions, sales, shareholdings), Swiss real estate (residential, commercial, development land), and alternative assets including fine art, collectible watches, jewellery, and private collections.": "Principalement des transactions portant sur des entreprises suisses (acquisitions, ventes, participations), de l'immobilier suisse (résidentiel, commercial, terrains à bâtir) et des actifs alternatifs : œuvres d'art, montres de collection, joaillerie et collections privées.",
+        "Are the investment opportunities publicly available?": "Les opportunités d'investissement sont-elles accessibles au public ?",
+        "Some are publicly available, while a significant number originate from private networks and off-market transactions accessible exclusively through the firm's established network.": "Certaines sont accessibles au public, mais un nombre important provient de réseaux privés et de transactions hors marché, accessibles exclusivement via le réseau établi du cabinet.",
+        "Do you work with international investors?": "Travaillez-vous avec des investisseurs internationaux ?",
+        "Yes. Swiss-Invest assists both Swiss and international investors and clients seeking legal or investment advisory services in Switzerland.": "Oui. Swiss-Invest assiste les investisseurs et clients suisses comme internationaux à la recherche de services de conseil juridique ou en investissement en Suisse.",
+        "© 2025 Swiss-Invest. All rights reserved.": "© 2025 Swiss-Invest. Tous droits réservés.",
+        "AVOCAT AU BARREAU · FRIBOURG": "AVOCAT AU BARREAU · FRIBOURG",
+        "ON BEARING": "AU CAP",
+        "Your Swiss contact": "Votre contact suisse",
+        "for private investment": "pour l'investissement privé",
+        "An independent Swiss firm in Bulle, providing discreet access to acquisitions, divestments and off-market opportunities.": "Un cabinet suisse indépendant à Bulle, offrant un accès discret aux acquisitions, cessions et opportunités hors marché.",
+        "XR-SwissInvest offers companies, real estate, and art assets to private investors, businesses, real estate actors, and collectors.": "XR-SwissInvest propose des entreprises, des biens immobiliers et des actifs artistiques aux investisseurs privés, aux entreprises, aux acteurs immobiliers et aux collectionneurs.",
+        "A. Investors": "A. Investisseurs",
+        "Direct acquisitions of private companies": "Acquisitions directes d'entreprises privées",
+        "Minority and majority shareholdings": "Participations minoritaires et majoritaires",
+        "Income-producing real estate opportunities": "Opportunités immobilières à revenu",
+        "Off-market investment opportunities": "Opportunités d'investissement hors marché",
+        "Portfolio diversification through art assets": "Diversification du portefeuille par les actifs artistiques",
+        "B. Businesses & Entrepreneurs": "B. Entreprises & entrepreneurs",
+        "Company acquisitions and disposals": "Acquisitions et cessions d'entreprises",
+        "Succession and ownership transitions": "Successions et transmissions d'entreprise",
+        "Strategic partnerships and joint ventures": "Partenariats stratégiques et coentreprises",
+        "Growth capital and investor introductions": "Capital de croissance et mise en relation d'investisseurs",
+        "Cross-border transaction opportunities": "Opportunités de transactions transfrontalières",
+        "C. Real Estate Actors": "C. Acteurs immobiliers",
+        "Residential investment properties": "Biens résidentiels de rendement",
+        "Commercial and mixed-use assets": "Actifs commerciaux et mixtes",
+        "Development land and projects": "Terrains et projets de développement",
+        "Off-market property transactions": "Transactions immobilières hors marché",
+        "Sale-and-acquisition mandates": "Mandats de vente et d'acquisition",
+        "D. Collectors": "D. Collectionneurs",
+        "Fine art acquisitions and sales": "Acquisitions et ventes d'œuvres d'art",
+        "Private collection sourcing": "Recherche de collections privées",
+        "Watches and jewellery investments": "Investissements en montres et joaillerie",
+        "Rare and historical objects": "Objets rares et historiques",
+        "Collection divestment opportunities": "Opportunités de cession de collections",
+        "INVESTMENT": "INVESTISSEMENT",
+        "01 — COMPANIES": "01 — ENTREPRISES",
+        "Small and medium size firms": "Petites et moyennes entreprises",
+        "Acquisition and sale of Swiss and international small and medium size companies with strong development, succession, or value-creation potential.": "Acquisition et vente de petites et moyennes entreprises suisses et internationales à fort potentiel de développement, de succession ou de création de valeur.",
+        "Real estate investments": "Investissements immobiliers",
+        "Investment in residential and commercial assets aligned with each client's financial, strategic, and wealth-management objectives.": "Investissement dans des actifs résidentiels et commerciaux en adéquation avec les objectifs financiers, stratégiques et patrimoniaux de chaque client.",
+        "03 — ART": "03 — ART",
+        "Art & collectible assets": "Art & actifs de collection",
+        "Prestige assets and collectibles including fine art, watches and jewellery as alternative investment vehicles and diversification instruments.": "Des actifs de prestige et objets de collection — œuvres d'art, montres et joaillerie — comme véhicules d'investissement alternatifs et instruments de diversification.",
+        "We ensure strict contractual confidentiality on every matter.": "Nous garantissons une stricte confidentialité contractuelle sur chaque dossier.",
+        "WHY XR-SWISSINVEST": "POURQUOI XR-SWISSINVEST",
+        "Access where others": "L'accès là où",
+        "don’t look.": "les autres ne cherchent pas.",
+        "Most attractive opportunities never reach the public market.": "Les opportunités les plus attractives n'atteignent jamais le marché public.",
+        "XR-SwissInvest leverages a trusted Swiss network to identify, qualify, and connect buyers and sellers of companies, real estate, and art assets.": "XR-SwissInvest s'appuie sur un réseau suisse de confiance pour identifier, qualifier et mettre en relation acheteurs et vendeurs d'entreprises, de biens immobiliers et d'actifs artistiques.",
+        "Curated Opportunities": "Opportunités sélectionnées",
+        "Selective investment opportunities sourced through trusted relationships across Switzerland and beyond.": "Des opportunités d'investissement sélectionnées, issues de relations de confiance en Suisse et au-delà.",
+        "Off-Market Access": "Accès hors marché",
+        "Transactions often unavailable through public channels, providing unique opportunities and reduced competition.": "Des transactions souvent inaccessibles par les canaux publics, offrant des opportunités uniques et une concurrence réduite.",
+        "Direct access to business owners, investors, property professionals, collectors, and intermediaries.": "Un accès direct aux chefs d'entreprise, investisseurs, professionnels de l'immobilier, collectionneurs et intermédiaires.",
+        "Confidential Transactions": "Transactions confidentielles",
+        "Every discussion and mandate handled with discretion from first contact through completion.": "Chaque échange et mandat est traité avec discrétion, du premier contact jusqu'à la conclusion.",
+        "Tailored Search Mandates": "Mandats de recherche sur mesure",
+        "Each acquisition or divestment project is structured around specific objectives, criteria, and timelines.": "Chaque projet d'acquisition ou de cession est structuré autour d'objectifs, de critères et d'échéances précis.",
+        "Swiss Perspective": "Perspective suisse",
+        "Long experience in the Swiss market, local business culture, and transaction ecosystem.": "Une longue expérience du marché suisse, de la culture d'affaires locale et de l'écosystème transactionnel.",
+        "Consultations for investment mandates": "Des consultations pour les mandats d'investissement",
+        "by appointment and in strict confidence.": "sur rendez-vous et en toute confidentialité.",
+        "Consultations for investment mandates by appointment and in strict confidence. Carefully understand your goals and profile, recommend the right opportunities, and manage the entire acquisition/sale process.": "Consultations pour les mandats d'investissement sur rendez-vous et en toute confidentialité. Nous prenons le temps de cerner vos objectifs et votre profil, vous recommandons les opportunités adaptées et gérons l'ensemble du processus d'acquisition ou de cession.",
+        "WHAT WE COVER": "CE QUE NOUS COUVRONS",
+        "Format": "Format",
+        "Confidentiality": "Confidentialité",
+        "Strict": "Stricte",
+        "Contact": "Contact",
+        "Suggest an existing opportunity or project": "Proposer une opportunité ou un projet existant",
+        "Carry out the necessary steps for your acquisition or sale": "Effectuer les démarches nécessaires à votre acquisition ou cession",
+        "XR-SwissInvest — A Swiss investment company": "XR-SwissInvest — Une société d'investissement suisse",
+        "Avenue de la Gare 8, 1630 Bulle, Canton de Fribourg · xr-swissinvest.ch": "Avenue de la Gare 8, 1630 Bulle, Canton de Fribourg · xr-swissinvest.ch",
+        "Precision. Discretion. Lasting value. An independent Swiss firm based in Bulle, Canton de Fribourg. We offer curated, often off-market investment opportunity, serving private clients, businesses, real estate actors, and collectors. Every mandate is handled in strict confidence, with the long-term interests of the client at its centre.": "Précision. Discrétion. Valeur durable. Un cabinet suisse indépendant établi à Bulle, canton de Fribourg. Nous offrons des opportunités d'investissement sélectionnées, souvent hors marché, au service des particuliers, des entreprises, des acteurs immobiliers et des collectionneurs. Chaque mandat est traité en toute confidentialité, avec les intérêts à long terme du client au centre.",
+        "Are all exchanges with XR-SwissInvest confidential?": "Tous les échanges avec XR-SwissInvest sont-ils confidentiels ?",
+        "Yes. Every discussion and mandate is handled with strict confidentiality and discretion, from first contact through completion.": "Oui. Chaque échange et mandat est traité en stricte confidentialité et avec discrétion, du premier contact jusqu'à la conclusion.",
+        "What does an investment consultation involve?": "En quoi consiste une consultation d'investissement ?",
+        "A confidential discussion of your objectives and investor profile, a review of any existing opportunity or project, and the steps needed for an acquisition or sale.": "Un échange confidentiel sur vos objectifs et votre profil d'investisseur, l'examen d'une opportunité ou d'un projet existant, et les démarches nécessaires à une acquisition ou une cession.",
+        "Do I need an appointment?": "Faut-il prendre rendez-vous ?",
+        "Yes. All consultations are by appointment so we can review your objectives in advance. Reach us at xr-swissinvest.ch to arrange a first discussion.": "Oui. Toutes les consultations se font sur rendez-vous afin que nous puissions examiner vos objectifs au préalable. Contactez-nous sur xr-swissinvest.ch pour organiser un premier échange.",
+        "What investment opportunities does XR-SwissInvest facilitate?": "Quelles opportunités d'investissement XR-SwissInvest facilite-t-il ?",
+        "Primarily transactions involving Swiss and international companies (acquisitions, sales, shareholdings), Swiss real estate (residential, commercial, development land), and art and collectible assets including fine art, watches, and jewellery.": "Principalement des transactions portant sur des entreprises suisses et internationales (acquisitions, ventes, participations), de l'immobilier suisse (résidentiel, commercial, terrains à bâtir) et des actifs artistiques et de collection, notamment œuvres d'art, montres et joaillerie.",
+        "Some are publicly available, while a significant number originate from private networks and off-market transactions accessible exclusively through our established Swiss network.": "Certaines sont accessibles au public, mais un nombre important provient de réseaux privés et de transactions hors marché, accessibles exclusivement via notre réseau suisse établi.",
+        "Yes. XR-SwissInvest assists both Swiss and international investors and clients seeking investment opportunities in Switzerland.": "Oui. XR-SwissInvest accompagne les investisseurs et clients suisses comme internationaux à la recherche d'opportunités d'investissement en Suisse.",
+        "© 2026 XR-SwissInvest. All rights reserved.": "© 2026 XR-SwissInvest. Tous droits réservés.",
+        "XR-SWISSINVEST · BULLE": "XR-SWISSINVEST · BULLE",
+        "CONSULTATION REQUEST": "DEMANDE DE CONSULTATION",
+        "Share a few details and we will be in touch to arrange a confidential consultation.": "Communiquez-nous quelques informations et nous vous contacterons pour organiser une consultation confidentielle.",
+        "FULL NAME": "NOM COMPLET",
+        "EMAIL": "E-MAIL",
+        "PHONE": "TÉLÉPHONE",
+        "AREA OF INTEREST": "DOMAINE D'INTÉRÊT",
+        "MESSAGE": "MESSAGE",
+        "General enquiry": "Demande générale",
+        "Companies": "Entreprises",
+        "Real estate": "Immobilier",
+        "Art & collectibles": "Art & objets de collection",
+        "Send request": "Envoyer la demande",
+        "Sent in strict confidence — used only to arrange your consultation.": "Transmis en toute confidentialité — utilisé uniquement pour organiser votre consultation.",
+        "Confidential by our commitment": "Confidentialité par engagement",
+        "Your information is treated with the highest level of confidentiality and used solely to arrange your consultation.": "Vos informations sont traitées avec le plus haut niveau de confidentialité et utilisées uniquement pour organiser votre consultation.",
+        "Response within 1 business day": "Réponse sous 1 jour ouvré",
+        "Our team will be in touch to schedule a convenient time.": "Notre équipe vous contactera pour convenir d'un horaire.",
+        "No obligation": "Sans engagement",
+        "This initial conversation is completely without obligation.": "Cette première conversation est entièrement sans engagement.",
+        "Request sent": "Demande envoyée",
+        "Thank you. We have received your request and will be in touch shortly to arrange your consultation.": "Merci. Nous avons bien reçu votre demande et vous contacterons sous peu pour organiser votre consultation.",
+        "Close": "Fermer",
+        "Email us directly": "Nous écrire directement",
+        "Sending your request…": "Envoi de votre demande…",
+        "We could not send your request. Please try again or email us directly.": "Nous n'avons pas pu envoyer votre demande. Veuillez réessayer ou nous écrire directement."
+      },
+      zh: {
+        "About Us": "关于我们",
+        "Who We Serve": "服务对象",
+        "Investment Areas": "投资领域",
+        "Our Approach": "我们的方式",
+        "about us": "关于我们",
+        "who we serve": "服务对象",
+        "investment areas": "投资领域",
+        "our approach": "我们的方式",
+        "Our investment areas": "我们的投资领域",
+        "Our investment sectors": "我们的投资板块",
+        "Why us": "为何选择我们",
+        "Book a consultation": "预约咨询",
+        "Your Swiss Steward": "您的瑞士管家",
+        "in legal and investment matters!": "护航法律与投资事务！",
+        "An independent Swiss legal and investment firm in Bulle, providing discreet counsel and strategic guidance for private clients, businesses, real estate actors, and public bodies.": "一家位于布勒的独立瑞士法律与投资事务所，为私人客户、企业、房地产参与者及公共机构提供审慎的咨询与战略指导。",
+        "Explore the firm": "了解事务所",
+        "WHO WE SERVE": "服务对象",
+        "One vision,": "同一愿景，",
+        "four horizons.": "四种视野。",
+        "Swiss–Invest advises and represents private clients, businesses, real estate actors, and public bodies across legal matters and investment opportunities.": "Swiss–Invest 为私人客户、企业、房地产参与者及公共机构提供法律事务及投资机会方面的咨询与代理。",
+        "i. Private Clients & Families": "i. 私人客户与家庭",
+        "Divorce, separation & partnership dissolution": "离婚、分居与伴侣关系解除",
+        "Child custody & parental authority": "子女监护与亲权",
+        "Estate & inheritance disputes": "遗产与继承纠纷",
+        "Employment & insurance claims": "劳动与保险索赔",
+        "Criminal defence & victim assistance": "刑事辩护与被害人援助",
+        "ii. Businesses & Entrepreneurs": "ii. 企业与企业家",
+        "Commercial contracts & negotiations": "商业合同与谈判",
+        "Company law — SA & Sàrl matters": "公司法 — 股份公司与有限责任公司事务",
+        "M&A & corporate restructuring": "并购与公司重组",
+        "IP & unfair competition": "知识产权与不正当竞争",
+        "Commercial litigation & bankruptcy": "商事诉讼与破产",
+        "iii. Real Estate & Construction": "iii. 房地产与建筑",
+        "Lease & rental law": "租赁法",
+        "Construction contracts & SIA standards": "建筑合同与 SIA 标准",
+        "Building defect & warranty disputes": "建筑缺陷与质保纠纷",
+        "Transactions & conveyancing": "交易与产权转让",
+        "Spatial & urban planning": "国土与城市规划",
+        "iv. Public & Administrative": "iv. 公共与行政",
+        "Municipal law & procedures": "市政法与程序",
+        "Public procurement & tendering": "公共采购与招标",
+        "Residence permits & immigration": "居留许可与移民",
+        "Tax & fiscal disputes": "税务与财政纠纷",
+        "Administrative appeals": "行政申诉",
+        "INVESTMENT ADVISORY": "投资咨询",
+        "Curated, confidential, often off the market.": "甄选、保密，且往往非公开。",
+        "We identify, select, and present high-quality opportunities across three core sectors — drawing on an established network of investors, business owners, and specialists.": "我们在三大核心领域识别、甄选并呈现优质机会——依托由投资者、企业主与专家构成的成熟网络。",
+        "01 — BUSINESS": "01 — 企业",
+        "Business Investments": "企业投资",
+        "Swiss and international companies with strong development, succession, or value-creation potential.": "具有强劲发展、传承或价值创造潜力的瑞士及国际企业。",
+        "Acquisitions & sales": "收购与出售",
+        "Shareholdings": "股权",
+        "Succession": "传承",
+        "SME & capital intro": "中小企业与资本引荐",
+        "02 — REAL ESTATE": "02 — 房地产",
+        "Real Estate Investments": "房地产投资",
+        "Swiss property aligned with each client's financial, strategic, and wealth-management objectives.": "契合每位客户财务、战略与财富管理目标的瑞士物业。",
+        "Residential": "住宅",
+        "Commercial & mixed-use": "商业与综合用途",
+        "Development land": "开发用地",
+        "Off-market": "非公开市场",
+        "03 — PRICELESS ASSETS": "03 — 珍贵资产",
+        "Art & Collectible Assets": "艺术与收藏资产",
+        "Prestige assets and collectibles as alternative investment vehicles and diversification instruments.": "作为另类投资工具与多元化手段的尊贵资产与收藏品。",
+        "Fine art": "艺术品",
+        "Watches & jewellery": "腕表与珠宝",
+        "Rare & historical": "珍稀与历史藏品",
+        "Private collections": "私人收藏",
+        "OUR APPROACH": "我们的方式",
+        "Set the course,": "确定航向，",
+        "trim the risk,": "控制风险，",
+        "and": "并",
+        "steer toward value.": "驶向价值。",
+        "Every mandate follows the same discipline — careful analysis before action, and a measured judgement of risk against long-term consequence.": "每一项委托都遵循同样的准则——行动前审慎分析，并权衡风险与长远影响。",
+        "Strategic Foresight": "战略远见",
+        "Decisions weighed for their lasting consequences, not just the immediate term.": "决策着眼于长远影响，而非仅顾眼前。",
+        "Legal Rigour": "法律严谨",
+        "Facts, documents, obligations, and procedural risk examined before any recommendation.": "在提出任何建议前，详查事实、文件、义务与程序风险。",
+        "Selective Discipline": "审慎甄选",
+        "Only opportunities with genuine value-creation potential, matched to each profile.": "只选择具备真正价值创造潜力、并契合各方需求的机会。",
+        "Focused Commitment": "专注投入",
+        "Each mandate handled individually — never treated as a routine file.": "每项委托均单独处理，绝不视作例行事务。",
+        "Discretion": "审慎保密",
+        "Attorney–client privilege and strict contractual confidentiality on every matter.": "对每一项事务恪守律师保密义务与严格的合同保密。",
+        "Long-Term Perspective": "长期视角",
+        "Sustainable value and wealth preservation over short-term speculation.": "重在可持续价值与财富保全，而非短期投机。",
+        "WHY SWISS-INVEST": "为何选择 SWISS-INVEST",
+        "Independent by nature,": "本质独立，",
+        "coordinated by design.": "协同有道。",
+        "Few firms bring legal counsel and investment advisory under one roof.": "鲜有事务所将法律顾问与投资咨询集于一身。",
+        "The advantages below are the ones clients return for.": "以下优势正是客户一再回访的理由。",
+        "Dual Expertise": "双重专长",
+        "Swiss legal precision and investment-transaction experience within one integrated firm — a single trusted advisor for both.": "在一家一体化事务所内兼具瑞士法律的精准与投资交易的经验——法律与投资共用一位可信顾问。",
+        "Curated Access": "甄选通道",
+        "Selective, often off-market opportunities sourced through an established network across Switzerland.": "通过遍布瑞士的成熟网络获取的甄选机会，且往往非公开市场。",
+        "Qualified Network": "优质网络",
+        "Direct reach into investors, entrepreneurs, real estate professionals, and asset specialists — Swiss and international.": "可直接触及投资者、企业家、房地产专业人士及资产专家——瑞士与国际兼具。",
+        "Strict Confidentiality": "严格保密",
+        "Every mandate handled with the highest professional secrecy and respect for attorney–client privilege.": "每项委托均以最高的职业保密标准处理，并恪守律师保密义务。",
+        "Tailored Approach": "量身定制",
+        "Every engagement structured around the client's specific objectives, risk profile, and long-term interests.": "每项业务均围绕客户的具体目标、风险状况与长远利益而构建。",
+        "Independence": "独立性",
+        "Full professional independence, in compliance with Swiss privilege and the rules of the Fribourg Bar.": "完全的职业独立，遵循瑞士保密制度及弗里堡律师公会规则。",
+        "CONTACT": "联系",
+        "Get in touch!": "与我们联系！",
+        "Two initial consultations —": "两类初步咨询 ——",
+        "for legal matters, and investment mandates.": "分别面向法律事务与投资委托。",
+        "Both by appointment, both in strict confidence.": "均采取预约制，并严格保密。",
+        "LEGAL CONSULTATION": "法律咨询",
+        "An initial personalised legal assessment with the team at our office in Bulle.": "在我们布勒的办公室，由团队提供初步的个性化法律评估。",
+        "Hours": "时间",
+        "Mon–Thu · 16:30–18:00": "周一至周四 · 16:30–18:00",
+        "Fee": "费用",
+        "CHF 30 · 30 minutes": "30 瑞郎 · 30 分钟",
+        "Booking": "预约",
+        "By appointment": "预约制",
+        "INVESTMENT CONSULTATION": "投资咨询",
+        "A confidential discussion of objectives, acquisition plans, or divestment projects.": "就您的目标、收购计划或处置项目进行保密交流。",
+        "Understand your objectives & investor profile": "了解您的目标与投资者画像",
+        "Review an existing opportunity or project": "审视现有机会或项目",
+        "Define suitable criteria & next steps": "确定合适标准与后续步骤",
+        "Swiss-Invest — Legal & Investment Advisory": "Swiss-Invest — 法律与投资咨询",
+        "Request an appointment": "预约会面",
+        "Precision. Discretion. Lasting value. An independent Swiss legal & investment advisory firm based in Bulle, Canton de Fribourg. We unite rigorous legal counsel with curated, often off-market investment opportunity under a single roof — serving private clients, businesses, real estate actors, and public bodies. Every mandate is handled in strict confidence, with the long-term interests of the client at its centre.": "精准。审慎。恒久价值。一家位于弗里堡州布勒的独立瑞士法律与投资咨询事务所。我们将严谨的法律顾问与甄选的、往往非公开市场的投资机会集于一处——服务于私人客户、企业、房地产参与者及公共机构。每项委托均严格保密处理，并始终以客户的长远利益为核心。",
+        "CONSULTATIONS": "咨询",
+        "Legal · Mon–Thu 16:30–18:00": "法律 · 周一至周四 16:30–18:00",
+        "Investment · By appointment": "投资 · 预约制",
+        "OFFICE": "办公室",
+        "Get directions": "查看路线",
+        "Canton de Fribourg, Switzerland": "瑞士弗里堡州",
+        "FREQUENTLY ASKED": "常见问题",
+        "Are all exchanges with the lawyer confidential?": "与律师的所有沟通是否保密？",
+        "Yes. All exchanges are covered by professional secrecy (attorney–client privilege) and handled with strict confidentiality in accordance with Swiss Bar rules and applicable law.": "是的。所有沟通均受职业保密（律师保密义务）保护，并依据瑞士律师公会规则及适用法律严格保密处理。",
+        "Can a dispute be resolved without going to court?": "纠纷能否不经法庭解决？",
+        "Where appropriate, the firm can negotiate, mediate, or facilitate conciliation on your behalf — before, during, or instead of formal court proceedings.": "在适当情况下，事务所可代表您进行谈判、调解或促成和解——可在正式诉讼之前、之中，或替代诉讼。",
+        "Do I need an appointment for a legal consultation?": "法律咨询是否需要预约？",
+        "Yes. All consultations are by appointment so the firm can review your situation in advance. Legal consultations are available Monday to Thursday, 16:30–18:00, at a fixed fee of CHF 30 for 30 minutes.": "需要。所有咨询均采取预约制，以便事务所事先了解您的情况。法律咨询于周一至周四 16:30–18:00 提供，固定费用为 30 瑞郎 / 30 分钟。",
+        "What investment opportunities does Swiss-Invest facilitate?": "Swiss-Invest 促成哪些投资机会？",
+        "Primarily transactions involving Swiss companies (acquisitions, sales, shareholdings), Swiss real estate (residential, commercial, development land), and alternative assets including fine art, collectible watches, jewellery, and private collections.": "主要涉及瑞士企业（收购、出售、股权）、瑞士房地产（住宅、商业、开发用地）以及另类资产，包括艺术品、收藏级腕表、珠宝及私人收藏。",
+        "Are the investment opportunities publicly available?": "这些投资机会是否公开？",
+        "Some are publicly available, while a significant number originate from private networks and off-market transactions accessible exclusively through the firm's established network.": "部分机会公开可得，但相当一部分来自私人网络与非公开市场交易，仅可通过本所成熟的网络获取。",
+        "Do you work with international investors?": "你们是否与国际投资者合作？",
+        "Yes. Swiss-Invest assists both Swiss and international investors and clients seeking legal or investment advisory services in Switzerland.": "是的。Swiss-Invest 协助瑞士及国际的投资者与客户在瑞士寻求法律或投资咨询服务。",
+        "© 2025 Swiss-Invest. All rights reserved.": "© 2025 Swiss-Invest. 版权所有。",
+        "AVOCAT AU BARREAU · FRIBOURG": "弗里堡州执业律师",
+        "ON BEARING": "航向锁定",
+        "Your Swiss contact": "您的瑞士投资联系人",
+        "for private investment": "专注私人投资",
+        "An independent Swiss firm in Bulle, providing discreet access to acquisitions, divestments and off-market opportunities.": "一家位于布勒的独立瑞士公司，为您审慎对接收购、出售及非公开市场的投资机会。",
+        "XR-SwissInvest offers companies, real estate, and art assets to private investors, businesses, real estate actors, and collectors.": "XR-SwissInvest 为私人投资者、企业、房地产参与者及收藏家提供企业、房地产与艺术资产。",
+        "A. Investors": "A. 投资者",
+        "Direct acquisitions of private companies": "直接收购私营企业",
+        "Minority and majority shareholdings": "少数及多数股权",
+        "Income-producing real estate opportunities": "可产生收益的房地产机会",
+        "Off-market investment opportunities": "非公开市场投资机会",
+        "Portfolio diversification through art assets": "通过艺术资产实现投资组合多元化",
+        "B. Businesses & Entrepreneurs": "B. 企业与企业家",
+        "Company acquisitions and disposals": "企业收购与出售",
+        "Succession and ownership transitions": "传承与股权交接",
+        "Strategic partnerships and joint ventures": "战略合作与合资企业",
+        "Growth capital and investor introductions": "成长资本与投资者引荐",
+        "Cross-border transaction opportunities": "跨境交易机会",
+        "C. Real Estate Actors": "C. 房地产参与者",
+        "Residential investment properties": "住宅投资物业",
+        "Commercial and mixed-use assets": "商业与综合用途资产",
+        "Development land and projects": "开发用地与项目",
+        "Off-market property transactions": "非公开市场房产交易",
+        "Sale-and-acquisition mandates": "买卖与收购委托",
+        "D. Collectors": "D. 收藏家",
+        "Fine art acquisitions and sales": "艺术品收购与出售",
+        "Private collection sourcing": "私人收藏寻源",
+        "Watches and jewellery investments": "腕表与珠宝投资",
+        "Rare and historical objects": "珍稀与历史藏品",
+        "Collection divestment opportunities": "收藏处置机会",
+        "INVESTMENT": "投资",
+        "01 — COMPANIES": "01 — 企业",
+        "Small and medium size firms": "中小型企业",
+        "Acquisition and sale of Swiss and international small and medium size companies with strong development, succession, or value-creation potential.": "收购及出售具有强劲发展、传承或价值创造潜力的瑞士及国际中小型企业。",
+        "Real estate investments": "房地产投资",
+        "Investment in residential and commercial assets aligned with each client's financial, strategic, and wealth-management objectives.": "投资于契合每位客户财务、战略与财富管理目标的住宅及商业资产。",
+        "03 — ART": "03 — 艺术",
+        "Art & collectible assets": "艺术与收藏资产",
+        "Prestige assets and collectibles including fine art, watches and jewellery as alternative investment vehicles and diversification instruments.": "包括艺术品、腕表与珠宝在内的尊贵资产与收藏品，作为另类投资工具与多元化手段。",
+        "We ensure strict contractual confidentiality on every matter.": "我们对每一项事务恪守严格的合同保密。",
+        "WHY XR-SWISSINVEST": "为何选择 XR-SWISSINVEST",
+        "Access where others": "进入他人",
+        "don’t look.": "未及之处。",
+        "Most attractive opportunities never reach the public market.": "最具吸引力的机会往往从不进入公开市场。",
+        "XR-SwissInvest leverages a trusted Swiss network to identify, qualify, and connect buyers and sellers of companies, real estate, and art assets.": "XR-SwissInvest 依托值得信赖的瑞士网络，识别、甄选并撮合企业、房地产与艺术资产的买卖双方。",
+        "Curated Opportunities": "甄选机会",
+        "Selective investment opportunities sourced through trusted relationships across Switzerland and beyond.": "通过遍及瑞士及海外的信赖关系获取的甄选投资机会。",
+        "Off-Market Access": "非公开市场通道",
+        "Transactions often unavailable through public channels, providing unique opportunities and reduced competition.": "往往无法通过公开渠道获得的交易，带来独特机会与更低竞争。",
+        "Direct access to business owners, investors, property professionals, collectors, and intermediaries.": "可直接触及企业主、投资者、房地产专业人士、收藏家及中介。",
+        "Confidential Transactions": "保密交易",
+        "Every discussion and mandate handled with discretion from first contact through completion.": "每一次洽谈与委托，从首次接触至最终完成均审慎保密处理。",
+        "Tailored Search Mandates": "量身定制的寻购委托",
+        "Each acquisition or divestment project is structured around specific objectives, criteria, and timelines.": "每一项收购或处置项目均围绕明确的目标、标准与时间安排而构建。",
+        "Swiss Perspective": "瑞士视角",
+        "Long experience in the Swiss market, local business culture, and transaction ecosystem.": "对瑞士市场、本地商业文化及交易生态的丰富经验。",
+        "Consultations for investment mandates": "面向投资委托的咨询",
+        "by appointment and in strict confidence.": "采取预约制，并严格保密。",
+        "Consultations for investment mandates by appointment and in strict confidence. Carefully understand your goals and profile, recommend the right opportunities, and manage the entire acquisition/sale process.": "面向投资委托的咨询采取预约制，并严格保密。我们会认真了解您的目标与投资者画像，推荐合适的机会，并完整推进收购或出售流程。",
+        "WHAT WE COVER": "咨询涵盖",
+        "Format": "形式",
+        "Confidentiality": "保密",
+        "Strict": "严格",
+        "Contact": "联系方式",
+        "Suggest an existing opportunity or project": "推荐现有的机会或项目",
+        "Carry out the necessary steps for your acquisition or sale": "为您的收购或出售办理必要手续",
+        "XR-SwissInvest — A Swiss investment company": "XR-SwissInvest — 一家瑞士投资公司",
+        "Avenue de la Gare 8, 1630 Bulle, Canton de Fribourg · xr-swissinvest.ch": "Avenue de la Gare 8, 1630 Bulle, 弗里堡州 · xr-swissinvest.ch",
+        "Precision. Discretion. Lasting value. An independent Swiss firm based in Bulle, Canton de Fribourg. We offer curated, often off-market investment opportunity, serving private clients, businesses, real estate actors, and collectors. Every mandate is handled in strict confidence, with the long-term interests of the client at its centre.": "精准。审慎。恒久价值。一家位于弗里堡州布勒的独立瑞士公司。我们提供甄选的、往往非公开市场的投资机会，服务于私人客户、企业、房地产参与者及收藏家。每项委托均严格保密处理，并始终以客户的长远利益为核心。",
+        "Are all exchanges with XR-SwissInvest confidential?": "与 XR-SwissInvest 的所有沟通是否保密？",
+        "Yes. Every discussion and mandate is handled with strict confidentiality and discretion, from first contact through completion.": "是的。每一次洽谈与委托，从首次接触至最终完成均严格保密、审慎处理。",
+        "What does an investment consultation involve?": "投资咨询包含哪些内容？",
+        "A confidential discussion of your objectives and investor profile, a review of any existing opportunity or project, and the steps needed for an acquisition or sale.": "就您的目标与投资者画像进行保密交流，审视现有的机会或项目，并办理收购或出售所需的步骤。",
+        "Do I need an appointment?": "是否需要预约？",
+        "Yes. All consultations are by appointment so we can review your objectives in advance. Reach us at xr-swissinvest.ch to arrange a first discussion.": "需要。所有咨询均采取预约制，以便我们事先了解您的目标。请通过 xr-swissinvest.ch 与我们联系，安排首次洽谈。",
+        "What investment opportunities does XR-SwissInvest facilitate?": "XR-SwissInvest 促成哪些投资机会？",
+        "Primarily transactions involving Swiss and international companies (acquisitions, sales, shareholdings), Swiss real estate (residential, commercial, development land), and art and collectible assets including fine art, watches, and jewellery.": "主要涉及瑞士及国际企业（收购、出售、股权）、瑞士房地产（住宅、商业、开发用地），以及艺术与收藏资产，包括艺术品、腕表与珠宝。",
+        "Some are publicly available, while a significant number originate from private networks and off-market transactions accessible exclusively through our established Swiss network.": "部分机会公开可得，但相当一部分来自私人网络与非公开市场交易，仅可通过我们成熟的瑞士网络获取。",
+        "Yes. XR-SwissInvest assists both Swiss and international investors and clients seeking investment opportunities in Switzerland.": "是的。XR-SwissInvest 协助瑞士及国际的投资者与客户在瑞士寻求投资机会。",
+        "© 2026 XR-SwissInvest. All rights reserved.": "© 2026 XR-SwissInvest. 版权所有。",
+        "XR-SWISSINVEST · BULLE": "XR-SWISSINVEST · 布勒",
+        "CONSULTATION REQUEST": "咨询预约",
+        "Share a few details and we will be in touch to arrange a confidential consultation.": "请留下一些信息，我们将与您联系，安排一次保密咨询。",
+        "FULL NAME": "姓名",
+        "EMAIL": "电子邮箱",
+        "PHONE": "电话",
+        "AREA OF INTEREST": "关注领域",
+        "MESSAGE": "留言",
+        "General enquiry": "一般咨询",
+        "Companies": "企业",
+        "Real estate": "房地产",
+        "Art & collectibles": "艺术与收藏品",
+        "Send request": "提交请求",
+        "Sent in strict confidence — used only to arrange your consultation.": "信息严格保密，仅用于安排您的咨询。",
+        "Confidential by our commitment": "保密承诺",
+        "Your information is treated with the highest level of confidentiality and used solely to arrange your consultation.": "您的信息将以最高级别的保密方式处理，仅用于安排您的咨询。",
+        "Response within 1 business day": "1 个工作日内回复",
+        "Our team will be in touch to schedule a convenient time.": "我们的团队将与您联系，安排合适的时间。",
+        "No obligation": "无任何义务",
+        "This initial conversation is completely without obligation.": "此次初步交流完全无任何义务。",
+        "Request sent": "请求已发送",
+        "Thank you. We have received your request and will be in touch shortly to arrange your consultation.": "感谢您。我们已收到您的请求，并将尽快与您联系安排咨询。",
+        "Close": "关闭",
+        "Email us directly": "直接发送邮件",
+        "Sending your request…": "正在发送您的请求…",
+        "We could not send your request. Please try again or email us directly.": "无法发送您的请求，请重试或直接给我们发送邮件。"
+      }
+    };
+  }
+
+  componentWillUnmount() {
+    cancelAnimationFrame(this.raf);
+    if (this._mapTimer) clearTimeout(this._mapTimer);
+    if (this._map) { try { this._map.remove(); } catch (e) {} this._map = null; }
+    window.removeEventListener('resize', this._onResize);
+    window.removeEventListener('mousemove', this._onMove);
+    window.removeEventListener('touchmove', this._onMove);
+    window.removeEventListener('mouseout', this._onLeave);
+    document.removeEventListener('visibilitychange', this._onVis);
+    if (this._onDocClick) document.removeEventListener('click', this._onDocClick);
+    if (this._onKey) document.removeEventListener('keydown', this._onKey);
+    if (this._io) this._io.disconnect();
+    if (this._revIO) this._revIO.disconnect();
+    if (this.rootRef.current) this.rootRef.current.removeEventListener('mouseover', this._onOver, true);
+  }
+
+  applyTheme(dark) {
+    const r = this.rootRef.current;
+    if (r) r.setAttribute('data-theme', dark ? 'dark' : 'light');
+    this.dark = dark;
+    this.bgRGB = dark ? '12,15,20' : '251,251,251';
+    this.pRGB = dark ? '150,170,200' : '20,24,30';
+    if (this.bctx) this.drawChart(this.chartHX, this.chartHY);
+  }
+
+  toggleMobileMenu = (e) => {
+    if (e && e.preventDefault) e.preventDefault();
+    const open = !this.state.mobileMenuOpen;
+    this.setState({ mobileMenuOpen: open });
+    if (open) document.body.setAttribute('data-m-lock', '');
+    else document.body.removeAttribute('data-m-lock');
+  }
+  closeMobileMenu = (e) => {
+    if (this.state.mobileMenuOpen) this.setState({ mobileMenuOpen: false });
+    document.body.removeAttribute('data-m-lock');
+  }
+  bookFromMenu = (e) => {
+    this.closeMobileMenu();
+    this.openConsult(e);
+  }
+
+  toggleTheme = () => {
+    const d = !this.state.dark;
+    this.setState({ dark: d });
+    this.applyTheme(d);
+  };
+
+  setLang = (lang) => {
+    try { localStorage.setItem('xr_lang', lang); } catch (e) {}
+    this.closeLangMenu();
+    this.translateAll(lang);
+    this.setState({ lang: lang });
+  };
+  langEN = () => this.setLang('en');
+  langFR = () => this.setLang('fr');
+  langZH = () => this.setLang('zh');
+
+  t(key) {
+    const lang = this.state.lang;
+    if (lang === 'en' || !this.dicts || !this.dicts[lang]) return key;
+    return this.dicts[lang][key] || key;
+  }
+
+  initMap() {
+    const lat = 46.6193, lon = 7.0573;
+    const tryInit = () => {
+      if (!this.mapRef.current || this._map) return;
+      if (!window.L) { this._mapTimer = setTimeout(tryInit, 200); return; }
+      const L = window.L;
+      const map = L.map(this.mapRef.current, {
+        center: [lat, lon], zoom: 15,
+        scrollWheelZoom: false, attributionControl: true, zoomControl: true
+      });
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; OpenStreetMap contributors'
+      }).addTo(map);
+      L.circleMarker([lat, lon], {
+        radius: 8, color: '#9A7720', weight: 2,
+        fillColor: '#E0BC63', fillOpacity: 1
+      }).addTo(map);
+      this._map = map;
+      setTimeout(() => { try { map.invalidateSize(); } catch (e) {} }, 250);
+    };
+    tryInit();
+  }
+
+  applyModal() {
+    const root = this.rootRef.current; if (!root) return;
+    const ov = root.querySelector('[data-consult-overlay]');
+    if (ov) ov.style.display = this.modalOpen ? 'flex' : 'none';
+    const form = root.querySelector('[data-consult-form]');
+    const ok = root.querySelector('[data-consult-success]');
+    if (form && ok) {
+      const success = this.formState === 'success';
+      form.style.display = success ? 'none' : 'block';
+      ok.style.display = success ? 'block' : 'none';
+    }
+  }
+
+  openConsult = (e) => {
+    if (e && e.preventDefault) e.preventDefault();
+    this.modalOpen = true;
+    this.formState = 'idle';
+    const root = this.rootRef.current;
+    const form = root && root.querySelector('[data-consult-form]');
+    if (form) {
+      try { form.reset(); } catch (err) {}
+      const st = form.querySelector('[data-status]'); if (st) st.textContent = '';
+      const mb = form.querySelector('[data-mailto]'); if (mb) mb.style.display = 'none';
+    }
+    if (this.cursorRef.current) this.cursorRef.current.style.display = 'none';
+    this._prevOverflow = document.documentElement.style.overflow;
+    document.documentElement.style.overflow = 'hidden';
+    this.applyModal();
+    setTimeout(() => { const n = root && root.querySelector('[data-consult-form] input[name="name"]'); if (n) n.focus(); }, 40);
+  };
+
+  closeConsult = (e) => {
+    if (e && e.preventDefault) e.preventDefault();
+    this.modalOpen = false;
+    if (this.cursorRef.current && this.rootRef.current && this.rootRef.current.getAttribute('data-cursor') === 'on') this.cursorRef.current.style.display = '';
+    document.documentElement.style.overflow = this._prevOverflow || '';
+    this.applyModal();
+  };
+
+  onOverlayClick = (e) => { if (e.target === e.currentTarget || (e.target && e.target.hasAttribute && e.target.hasAttribute('data-consult-backdrop'))) this.closeConsult(); };
+
+  submitConsult = async (e) => {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const status = form.querySelector('[data-status]');
+    const btn = form.querySelector('[data-submit]');
+    const mb = form.querySelector('[data-mailto]');
+    const fd = new FormData(form);
+    const payload = {
+      Name: fd.get('name') || '', Email: fd.get('email') || '', Phone: fd.get('phone') || '',
+      Interest: fd.get('interest') || '', Message: fd.get('message') || '',
+      _subject: 'New consultation request — XR-SwissInvest', _captcha: 'false', _template: 'table'
+    };
+    if (mb) mb.style.display = 'none';
+    if (btn) { btn.disabled = true; btn.style.opacity = '0.6'; }
+    if (status) { status.style.color = 'var(--muted)'; status.textContent = this.t('Sending your request…'); }
+    try {
+      const res = await fetch('https://formsubmit.co/ajax/' + this.consultEmail, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) throw new Error('http ' + res.status);
+      this.formState = 'success';
+      this.applyModal();
+    } catch (err) {
+      if (status) { status.style.color = 'var(--accent-ink)'; status.textContent = this.t('We could not send your request. Please try again or email us directly.'); }
+      if (mb) mb.style.display = 'inline-flex';
+    } finally {
+      if (btn) { btn.disabled = false; btn.style.opacity = '1'; }
+    }
+  };
+
+  mailtoFallbackClick = (e) => {
+    if (e && e.preventDefault) e.preventDefault();
+    const form = e.currentTarget.closest('form'); if (!form) return;
+    const fd = new FormData(form);
+    const body = encodeURIComponent(
+      'Name: ' + (fd.get('name') || '') +
+      '\nEmail: ' + (fd.get('email') || '') +
+      '\nPhone: ' + (fd.get('phone') || '') +
+      '\nArea of interest: ' + (fd.get('interest') || '') +
+      '\n\n' + (fd.get('message') || ''));
+    const subject = encodeURIComponent('Consultation request — XR-SwissInvest');
+    window.location.href = 'mailto:' + this.consultEmail + '?subject=' + subject + '&body=' + body;
+  };
+
+  resize() {
+    const bc = this.chartRef.current;
+    const r = bc.getBoundingClientRect();
+    this.W = r.width; this.H = r.height;
+    this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    bc.width = this.W * this.dpr;
+    bc.height = this.H * this.dpr;
+    this.bctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    this.roses = this.roseDefs.map((d) => ({ x: d.nx * this.W, y: d.ny * this.H }));
+    this.drawChart(this.chartHX, this.chartHY);
+  }
+
+  drawChart(hx, hy) {
+    const c = this.bctx;
+    if (!c) return;
+    c.clearRect(0, 0, this.W, this.H);
+    const ink = this.dark ? '150,170,200' : '20,24,30';
+    const L = Math.hypot(this.W, this.H);
+
+    // graticule
+    const G = Math.max(132, this.W / 9);
+    c.lineWidth = 1;
+    c.strokeStyle = `rgba(${ink},0.045)`;
+    c.beginPath();
+    for (let x = G; x < this.W; x += G) { c.moveTo(x, 0); c.lineTo(x, this.H); }
+    for (let y = G; y < this.H; y += G) { c.moveTo(0, y); c.lineTo(this.W, y); }
+    c.stroke();
+
+    // neatline (double border)
+    c.strokeStyle = `rgba(${ink},0.10)`;
+    c.strokeRect(28, 28, this.W - 56, this.H - 56);
+    c.strokeStyle = `rgba(${ink},0.06)`;
+    c.strokeRect(34, 34, this.W - 68, this.H - 68);
+
+    // compass roses + radiating rhumb lines
+    const accent = this.props.accent || '#E0BC63';
+    for (const rose of this.roses) {
+      let glow = 0;
+      if (hx != null && hy != null) {
+        const d = Math.hypot(rose.x - hx, rose.y - hy);
+        glow = Math.max(0, 1 - d / 360);
+      }
+      // 16-wind rhumb rays, drawn full-sheet so they crisscross
+      c.lineWidth = 1;
+      c.strokeStyle = `rgba(${ink},${(0.048 + glow * 0.13).toFixed(3)})`;
+      c.beginPath();
+      for (let i = 0; i < 16; i++) {
+        const a = i * Math.PI / 8;
+        c.moveTo(rose.x, rose.y);
+        c.lineTo(rose.x + Math.cos(a) * L, rose.y + Math.sin(a) * L);
+      }
+      c.stroke();
+      // wind circles
+      c.strokeStyle = `rgba(${ink},${(0.07 + glow * 0.12).toFixed(3)})`;
+      c.beginPath(); c.arc(rose.x, rose.y, 56, 0, 6.283); c.stroke();
+      c.beginPath(); c.arc(rose.x, rose.y, 31, 0, 6.283); c.stroke();
+      // 8-point star (accent) — lifts as the cursor nears
+      this.drawStar(c, rose.x, rose.y, 31, accent, 0.16 + glow * 0.5);
+      // hub
+      c.fillStyle = accent;
+      c.globalAlpha = 0.32 + glow * 0.5;
+      c.beginPath(); c.arc(rose.x, rose.y, 2.4, 0, 6.283); c.fill();
+      c.globalAlpha = 1;
+    }
+  }
+
+  drawStar(c, cx, cy, R, color, alpha) {
+    c.save();
+    c.globalAlpha = Math.min(1, alpha);
+    c.fillStyle = color;
+    const inner = R * 0.17;
+    for (let i = 0; i < 8; i++) {
+      const a = i * Math.PI / 4;
+      c.beginPath();
+      c.moveTo(cx + Math.cos(a) * R, cy + Math.sin(a) * R);
+      c.lineTo(cx + Math.cos(a + Math.PI / 8) * inner, cy + Math.sin(a + Math.PI / 8) * inner);
+      c.lineTo(cx + Math.cos(a - Math.PI / 8) * inner, cy + Math.sin(a - Math.PI / 8) * inner);
+      c.closePath();
+      c.fill();
+    }
+    c.restore();
+  }
+
+  lerpAngle(a, b, t) {
+    let d = b - a;
+    while (d > Math.PI) d -= 2 * Math.PI;
+    while (d < -Math.PI) d += 2 * Math.PI;
+    return a + d * t;
+  }
+
+  updateNeedle(clientX, clientY) {
+    const nd = this.needleRef.current;
+    if (!nd || !nd.parentElement) return;
+    const ring = nd.parentElement.getBoundingClientRect();
+    const cx = ring.left + ring.width / 2;
+    const cy = ring.top + ring.height / 2;
+    const deg = Math.atan2(clientY - cy, clientX - cx) * 180 / Math.PI;
+    nd.style.transform = `translate(-50%,-50%) rotate(${deg + 90}deg)`;
+  }
+
+  setCursorMode(mode) {
+    if (this.cur.mode === mode) return;
+    this.cur.mode = mode;
+    const ring = this.cRingRef.current, bear = this.cBearingRef.current;
+    if (!ring) return;
+    if (mode === 'lock') {
+      ring.style.width = '24px'; ring.style.height = '24px'; ring.style.margin = '-12px 0 0 -12px'; ring.style.opacity = '1';
+      if (bear) bear.style.opacity = '1';
+    } else if (mode === 'text') {
+      ring.style.width = '36px'; ring.style.height = '36px'; ring.style.margin = '-18px 0 0 -18px'; ring.style.opacity = '0.3';
+      if (bear) bear.style.opacity = '0';
+    } else {
+      ring.style.width = '36px'; ring.style.height = '36px'; ring.style.margin = '-18px 0 0 -18px'; ring.style.opacity = '1';
+      if (bear) bear.style.opacity = '0';
+    }
+  }
+
+  updateActiveNav() {
+    if (!this.navTabs || !this.navTabs.length) return;
+    const vh = window.innerHeight, line = vh * 0.32;
+    let best = null, bestD = Infinity;
+    for (const t of this.navTabs) {
+      const r = t.section.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > vh) continue;
+      const d = (r.top <= line && r.bottom >= line) ? 0 : Math.min(Math.abs(r.top - line), Math.abs(r.bottom - line));
+      if (d < bestD) { bestD = d; best = t; }
+    }
+    if (best === this.activeTab) return;
+    if (this.activeTab) {
+      this.activeTab.el.style.borderColor = 'transparent';
+      this.activeTab.el.style.backgroundColor = 'transparent';
+      this.activeTab.el.style.color = '';
+    }
+    this.activeTab = best;
+    if (best) {
+      best.el.style.borderColor = 'color-mix(in srgb, var(--accent) 55%, transparent)';
+      best.el.style.backgroundColor = 'color-mix(in srgb, var(--accent) 14%, transparent)';
+      best.el.style.color = 'var(--fg)';
+    }
+  }
+
+  updateRise() {
+    if (!this.riseEls) return;
+    const now = ((window.performance && performance.now) ? performance.now() : Date.now()) - this.riseStart;
+    const dur = 680;
+    let allDone = true;
+    for (const r of this.riseEls) {
+      let t = (now - r.delay) / dur;
+      if (t < 0) { allDone = false; r.el.style.opacity = '0'; r.el.style.transform = 'translateY(24px)'; continue; }
+      if (t < 1) allDone = false; else t = 1;
+      const e = t * t * (3 - 2 * t);
+      r.el.style.opacity = e.toFixed(3);
+      r.el.style.transform = 'translateY(' + ((1 - e) * 24).toFixed(1) + 'px)';
+    }
+    if (allDone) { this.riseEls.forEach((r) => { r.el.style.willChange = 'auto'; }); this.riseEls = null; }
+  }
+
+  updateReveals() {
+    if (!this.revealEls || this.reduced) return;
+    const vh = window.innerHeight;
+    const dist = this.revealDist();
+    const now = (window.performance && performance.now) ? performance.now() : Date.now();
+    const intro = Math.min(1, (now - this.revealStart) / 900);
+    for (const r of this.revealEls) {
+      const rect = r.el.getBoundingClientRect();
+      const headPad = 110; // fade out by the header line, not underneath it
+      let enter = (vh - rect.top) / (vh * 0.62); if (enter < 0) enter = 0; else if (enter > 1) enter = 1;
+      let exit = (rect.bottom - headPad) / (vh * 0.42); if (exit < 0) exit = 0; else if (exit > 1) exit = 1;
+      let p = (enter < exit ? enter : exit) * intro;
+      const e = p * p * (3 - 2 * p);
+      r.el.style.opacity = e.toFixed(3);
+      let tx, ty;
+      if (exit < enter) {
+        // leaving toward the header: drift up SLOWER than the scroll (parallax lag), then fade
+        const driftSpan = vh * 0.78;
+        let drift = (rect.bottom - headPad) / driftSpan; if (drift < 0) drift = 0; else if (drift > 1) drift = 1;
+        const de = drift * drift * (3 - 2 * drift);
+        tx = 0;
+        ty = (1 - de) * 72;            // held lower than scroll → appears to rise slowly
+        // hold opacity, then fade only in the final stretch near the header
+        let fade = drift / 0.34; if (fade > 1) fade = 1;
+        const fe = fade * fade * (3 - 2 * fade);
+        r.el.style.opacity = (fe * intro).toFixed(3);
+      } else {
+        // entering from the side
+        tx = r.sx * dist * (1 - e);
+        ty = r.sy * 40 * (1 - e);
+      }
+      r.el.style.transform = 'translate3d(' + tx.toFixed(1) + 'px,' + ty.toFixed(1) + 'px,0)';
+    }
+  }
+
+  updateFooter() {
+    if (!this.footerEl || this.reduced) return;
+    const rect = this.footerEl.getBoundingClientRect();
+    const vh = window.innerHeight;
+    // Reveal window starts BEFORE the footer enters (when its top is still 0.7vh below)
+    // and completes when its top reaches ~30% of viewport height —
+    // so the rise plays clearly while scrolling toward it.
+    const startOffset = vh * 1.7;   // rect.top at p=0
+    const endOffset = vh * 0.3;     // rect.top at p=1
+    let p = (startOffset - rect.top) / (startOffset - endOffset);
+    if (p < 0) p = 0; else if (p > 1) p = 1;
+    const e = 1 - Math.pow(1 - p, 3);
+    this.footerEl.style.opacity = e.toFixed(3);
+    this.footerEl.style.transform = 'translate3d(0,' + ((1 - e) * 220).toFixed(1) + 'px,0)';
+  }
+
+  updateCursor() {
+    const el = this.cursorRef.current;
+    if (!el) return;
+    const cu = this.cur;
+    const nx = cu.x + (this.mouse.clientX - cu.x) * 0.2;
+    const ny = cu.y + (this.mouse.clientY - cu.y) * 0.2;
+    const dx = nx - cu.x, dy = ny - cu.y;
+    cu.x = nx; cu.y = ny;
+    el.style.transform = `translate(${nx}px, ${ny}px)`;
+    if (Math.hypot(dx, dy) > 0.45) {
+      cu.heading = this.lerpAngle(cu.heading, Math.atan2(dy, dx), 0.25);
+      const deg = cu.heading * 180 / Math.PI;
+      if (this.cNeedleRef.current) this.cNeedleRef.current.style.transform = `rotate(${deg + 90}deg)`;
+      if (cu.mode === 'lock' && this.cBearingRef.current) {
+        const b = ((deg + 90) % 360 + 360) % 360;
+        this.cBearingRef.current.textContent = String(Math.round(b)).padStart(3, '0') + '°';
+      }
+    }
+  }
+
+  loop() {
+    if (this.reduced) { this.updateCursor(); this.raf = requestAnimationFrame(this.loop); return; }
+
+    // throttled chart repaint for the cursor-driven rose glow
+    if (this.chartDirty) {
+      const now = (window.performance && performance.now) ? performance.now() : Date.now();
+      if (now - this.lastChartDraw > 32) {
+        this.drawChart(this.chartHX, this.chartHY);
+        this.lastChartDraw = now;
+        this.chartDirty = false;
+      }
+    }
+
+    this.updateRise();
+    this.updateActiveNav();
+    this.updateReveals();
+    this.updateFooter();
+    this.updateCursor();
+    this.raf = requestAnimationFrame(this.loop);
+  }
+
+  renderVals() {
+    return {
+      toggleTheme: this.toggleTheme,
+      toggleServe: this.toggleServe,
+      serveOpenStr: this.state.serveOpen ? 'true' : 'false',
+      serveAriaHidden: this.state.serveOpen ? 'false' : 'true',
+      serveChevTransform: this.state.serveOpen ? 'rotate(180deg)' : 'rotate(0deg)',
+      serveGridMax: this.state.serveOpen ? '2400px' : '0px',
+      serveGridOpacity: this.state.serveOpen ? '1' : '0',
+      serveGridMargin: this.state.serveOpen ? '38px' : '0px',
+      toggleInvest: this.toggleInvest,
+      investOpenStr: this.state.investOpen ? 'true' : 'false',
+      investAriaHidden: this.state.investOpen ? 'false' : 'true',
+      investChevTransform: this.state.investOpen ? 'rotate(180deg)' : 'rotate(0deg)',
+      investGridMax: this.state.investOpen ? '2400px' : '0px',
+      investGridOpacity: this.state.investOpen ? '1' : '0',
+      investGridMargin: this.state.investOpen ? '44px' : '0px',
+      toggleApproach: this.toggleApproach,
+      approachOpenStr: this.state.approachOpen ? 'true' : 'false',
+      approachAriaHidden: this.state.approachOpen ? 'false' : 'true',
+      approachChevTransform: this.state.approachOpen ? 'rotate(180deg)' : 'rotate(0deg)',
+      approachGridMax: this.state.approachOpen ? '2400px' : '0px',
+      approachGridOpacity: this.state.approachOpen ? '1' : '0',
+      approachGridMargin: this.state.approachOpen ? '40px' : '0px',
+      toggleWhy: this.toggleWhy,
+      whyOpenStr: this.state.whyOpen ? 'true' : 'false',
+      whyAriaHidden: this.state.whyOpen ? 'false' : 'true',
+      whyChevTransform: this.state.whyOpen ? 'rotate(180deg)' : 'rotate(0deg)',
+      whyGridMax: this.state.whyOpen ? '2400px' : '0px',
+      whyGridOpacity: this.state.whyOpen ? '1' : '0',
+      whyGridMargin: this.state.whyOpen ? '36px' : '0px',
+      toggleMobileMenu: this.toggleMobileMenu,
+      closeMobileMenu: this.closeMobileMenu,
+      bookFromMenu: this.bookFromMenu,
+      mobileMenuOpen: this.state.mobileMenuOpen ? 'true' : 'false',
+      langEN: this.langEN,
+      langFR: this.langFR,
+      langZH: this.langZH,
+      toggleLangMenu: this.toggleLangMenu,
+      openConsult: this.openConsult,
+      closeConsult: this.closeConsult,
+      onOverlayClick: this.onOverlayClick,
+      submitConsult: this.submitConsult,
+      mailtoFallbackClick: this.mailtoFallbackClick,
+      chartRef: this.chartRef,
+      mapRef: this.mapRef,
+      rootRef: this.rootRef,
+      needleRef: this.needleRef,
+      cursorRef: this.cursorRef,
+      cRingRef: this.cRingRef,
+      cNeedleRef: this.cNeedleRef,
+      cBearingRef: this.cBearingRef,
+    };
+  }
 }
-
-refreshData();
-setInterval(refreshData, 5000);
-
-const canvas = document.getElementById("particles");
-const ctx = canvas.getContext("2d");
-
-canvas.width = window.innerWidth;
-canvas.height = window.innerHeight;
-
-const particles = [];
-
-for(let i=0;i<100;i++){
-  particles.push({
-    x:Math.random()*canvas.width,
-    y:Math.random()*canvas.height,
-    vx:(Math.random()-0.5)*1,
-    vy:(Math.random()-0.5)*1
-  });
-}
-
-function animate(){
-  ctx.clearRect(0,0,canvas.width,canvas.height);
-
-  particles.forEach(p=>{
-    p.x+=p.vx;
-    p.y+=p.vy;
-
-    if(p.x<0||p.x>canvas.width)p.vx*=-1;
-    if(p.y<0||p.y>canvas.height)p.vy*=-1;
-
-    ctx.beginPath();
-    ctx.arc(p.x,p.y,2,0,Math.PI*2);
-    ctx.fillStyle="#00ffff";
-    ctx.fill();
-  });
-
-  requestAnimationFrame(animate);
-}
-
-animate();
 </script>
-
 </body>
 </html>

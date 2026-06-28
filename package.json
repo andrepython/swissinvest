@@ -1,12 +1,15 @@
 {
-  "name": "ai-demo-dashboard",
+  "name": "xavier-new",
   "version": "1.0.0",
-  "description": "Cool Node.js demo website",
+  "private": true,
+  "description": "XR-SwissInvest marketing site — static hosted via a tiny Node.js server.",
+  "type": "module",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "dev": "node --watch server.js"
   },
-  "dependencies": {
-    "express": "^4.21.2"
+  "engines": {
+    "node": ">=24.0.0"
   }
 }
